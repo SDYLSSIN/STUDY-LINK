@@ -13,7 +13,7 @@ type Card = { id: string; group: string; prompt: string; answer: string; hint?: 
   pronunciation?: string; kind?: string; passage?: string };
 type Practice = Card & { choices: string[] };
 type Chapter = { Number: number; Title: string; Overview: string; Sections: { Title: string; Text: string }[] };
-type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji>; examples?: Record<string, string[]> };
+type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji> };
 type Mode = "study" | "exam" | "questions" | "review" | "theory";
 type Question = { card: Card; choices: string[] };
 type Attempt = { subject: Subject; correct: number; total: number; date: string; mode?: Mode };
@@ -22,7 +22,7 @@ const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
 const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
 const modes: { id: Mode; label: string }[] = [
   { id: "study", label: "카드 학습" }, { id: "theory", label: "이론집" },
-  { id: "exam", label: "모의시험" }, { id: "questions", label: "문제 시험" }, { id: "review", label: "오답 복습" },
+  { id: "exam", label: "모의시험" }, { id: "review", label: "오답 복습" },
 ];
 
 function shuffle<T>(items: T[]) {
@@ -101,7 +101,8 @@ export function StudyPage() {
   const cards = scope ? allCards.filter(card => card.group === scope) : allCards;
   const searchTerms = search.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
   const matchingCards = mode === "study" && searchTerms.length > 0 ? cards.filter(card => {
-    const text = [card.prompt, card.answer, card.pronunciation, card.hint, card.detail]
+    const huneum = deck?.kanji ? Array.from(card.prompt, letter => deck.kanji?.[letter]?.huneum).join(" ") : "";
+    const text = [card.prompt, card.answer, card.pronunciation, card.hint, card.detail, huneum]
       .filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
     return searchTerms.every(term => text.includes(term));
   }) : cards;
@@ -145,7 +146,7 @@ export function StudyPage() {
 
   function kanjiNotes(card: Card) {
     return subject === "jlpt" && !card.kind && deck?.kanji && <KanjiExplanation key={card.id}
-      word={card.prompt} reading={card.hint} notes={deck.kanji} examples={deck.examples ?? {}} />;
+      word={card.prompt} notes={deck.kanji} />;
   }
 
   function navigation(total: number) {
@@ -171,9 +172,14 @@ export function StudyPage() {
         </button>)}</div>
       <section className="workspace" aria-label={subjects[subject].name}>
         <nav className="tabs" aria-label="학습 방식">{modes
-          .filter(item => (item.id !== "theory" || subject === "history") && (item.id !== "questions" || subject === "jlpt"))
-          .map(item => <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>
-            {item.id === "exam" && subject === "jlpt" ? "단어 시험" : item.label}</button>)}</nav>
+          .filter(item => item.id !== "theory" || subject === "history")
+          .map(item => <button key={item.id} aria-pressed={item.id === "exam" ? isExam : mode === item.id}
+            onClick={() => { if (item.id !== "exam" || !isExam) chooseMode(item.id); }}>{item.label}</button>)}</nav>
+        {isExam && subject === "jlpt" && !exam.length && <div className="exam-types" aria-label="시험 종류">
+          <button type="button" className="secondary" aria-pressed={mode === "exam"} onClick={() => chooseMode("exam")}>단어 시험</button>
+          <button type="button" className="secondary" aria-pressed={mode === "questions"} onClick={() => chooseMode("questions")}>문제 시험</button>
+        </div>}
+        {(mode === "study" || mode === "review") &&
         <div className="answer-settings">
           <button type="button" className="answer-toggle" role="switch" aria-checked={showAnswers} onClick={() => {
             const next = !showAnswers;
@@ -185,7 +191,7 @@ export function StudyPage() {
             <span>정답 자동 표시</span>
           </button>
           <small>모든 과목의 카드 학습과 오답 복습에 적용됩니다.</small>
-        </div>
+        </div>}
         {mode !== "theory" && !exam.length && <div className="filter">
           <label htmlFor={groupId}>학습 범위</label>
           <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); }}>
@@ -202,7 +208,6 @@ export function StudyPage() {
           {(mode === "study" || mode === "review") && (card ? <>
             <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>{card.hint}</p>}
               {card.passage && <p lang="ja" className="passage">{card.passage}</p>}
-              {card.pronunciation && <p>한글 발음 · {card.pronunciation}</p>}
               {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
             </article>{navigation(shownCards.length)}
