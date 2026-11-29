@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          STUDY_LINK_BASE_PATH: /STUDY-LINK
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
