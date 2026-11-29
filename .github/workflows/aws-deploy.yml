@@ -33,7 +33,10 @@ jobs:
       - name: Check static export
         run: |
           test -s out/index.html
-          for subject in history toeic jlpt; do
+          test -s out/ja/index.html
+          test -s out/sitemap.xml
+          test -s out/robots.txt
+          for subject in history toeic jlpt korean korean-questions; do
             test -s "out/data/$subject.json"
           done
           if grep -q '/STUDY-LINK/_next/' out/index.html; then

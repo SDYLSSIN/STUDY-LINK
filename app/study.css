@@ -9,7 +9,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:70px; }
 .brand { display:inline-flex; align-items:center; gap:10px; color:var(--ink); font-size:1.2rem; font-weight:850; text-decoration:none; }
 .brand span, .symbol { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:9px; background:var(--accent); color:#fff; font-weight:800; }
-.download { font-size:.88rem; text-align:right; }
 p { color:var(--muted); line-height:1.65; }
 .subjects { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:24px; }
 .subject { display:flex; gap:12px; align-items:center; text-align:left; padding:16px; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:12px; cursor:pointer; }
@@ -78,3 +77,5 @@ legend { max-width:100%; overflow-wrap:anywhere; font-weight:750; }
   .card { padding:12px; margin-block:10px; }
   .card h2, .card h2 + p { margin-block:4px 7px; }
 }
+.language-select { min-height: 40px; }
+.edition-heading { font-size: clamp(1.4rem, 3vw, 2rem); margin: 1.25rem 0 0.75rem; }

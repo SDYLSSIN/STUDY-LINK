@@ -16,6 +16,8 @@ npm.cmd run build
 
 개발 주소는 http://localhost:3000 입니다. 프로덕션 정적 파일은 `out/`에 생성합니다.
 
+상단의 언어 선택에서 **日本語**를 고르면 일본어로 한국어를 학습할 수 있습니다. 마지막으로 본 카드는 과목과 범위별로 브라우저 쿠키에 저장됩니다. 일본어판 자료는 `public/data/korean.json`과 `public/data/korean-questions.json`에 있습니다.
+
 학습 자료는 `public/data/`에 들어 있습니다. LOL.HISTORY 작업 폴더에서 최신 자료를 가져오려면 웹 프로젝트의 루트에서 `node scripts/import-study-data.mjs <LOL.HISTORY/Data 경로>`를 실행합니다. 모의시험은 기존 학습 카드에서 연습 문제를 구성합니다. 오답과 최근 시험 점수는 브라우저에 저장됩니다.
 
 JLPT 카드에 포함된 한자의 훈음과 글자 구성을 갱신하려면 자료를 가져온 뒤 `node scripts/build-kanji-reference.mjs <LibHangul hanja.txt> <KanjiVG XML.gz>`를 실행합니다. [한자 참고 자료 및 라이선스](public/data/kanji-reference-license.txt)

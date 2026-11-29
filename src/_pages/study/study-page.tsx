@@ -2,15 +2,17 @@
 
 import { useEffect, useId, useState } from "react";
 import { KanjiExplanation, type Kanji } from "./kanji";
+import { interfaceCopy } from "./interface-copy";
 
 const subjects = {
   history: { name: "한국사", mobileName: "한국사", caption: "시대별 이론과 문제", symbol: "史" },
   toeic: { name: "영어 TOEIC", mobileName: "영어", caption: "업무 상황별 핵심 어휘", symbol: "Aa" },
   jlpt: { name: "일본어 JLPT", mobileName: "일본어", caption: "급수별 어휘와 상황별 회화", symbol: "あ" },
+  korean: { name: "韓国語", mobileName: "韓国語", caption: "単語・日常会話", symbol: "한" },
 };
 type Subject = keyof typeof subjects;
 type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string;
-  pronunciation?: string; aliases?: string[]; kind?: string; passage?: string };
+  pronunciation?: string; aliases?: string[]; kind?: string; passage?: string; hanja?: string };
 type Practice = Card & { choices: string[] };
 type Chapter = { Number: number; Title: string; Overview: string; Sections: { Title: string; Text: string }[] };
 type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji> };
@@ -21,18 +23,16 @@ type Bookmark = { subject: Subject; mode: Mode; scope: string; cardId: string; c
 type ReturnCard = Pick<Bookmark, "mode" | "scope" | "cardId" | "letter"> & {
   search: string; exam: Question[]; answers: Record<number, string>; submitted: boolean; revealed: boolean;
 };
-const bookmarkCookie = "study_link_bookmark";
 const allowedModes: Mode[] = ["study", "theory", "exam", "questions", "review"];
 const isJlptLevel = (group: string) => /^N[1-5]$/.test(group);
-const normalized = (text: string) => text.normalize("NFKC").toLowerCase().trim();
+const supportsQuestions = (subject: Subject) => subject === "jlpt" || subject === "korean";
+const isQuestionScope = (subject: Subject, group: string) => subject === "korean" ? group === "基礎単語" : isJlptLevel(group);
+const normalized = (text: string) => text.normalize("NFKC").toLowerCase().trim()
+  .replace(/[ァ-ヶ]/gu, kana => String.fromCharCode(kana.charCodeAt(0) - 0x60));
 const compact = (text: string) => normalized(text).replace(/[\s\p{P}]/gu, "");
-const download = "https://github.com/SDYLSSIN/LOL_STUDY/releases/latest";
 const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
 const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
-const modes: { id: Mode; label: string }[] = [
-  { id: "study", label: "카드 학습" }, { id: "theory", label: "이론집" },
-  { id: "exam", label: "모의시험" },
-];
+const modes = ["study", "theory", "exam"] as const;
 
 function shuffle<T>(items: T[]) {
   const copy = [...items];
@@ -64,7 +64,7 @@ function writeSaved(key: string, value: unknown) {
   catch { /* 브라우저에서 저장을 차단해도 현재 학습은 계속됩니다. */ }
 }
 
-function readBookmark(): Bookmark | undefined {
+function readBookmark(bookmarkCookie: string): Bookmark | undefined {
   try {
     const saved = document.cookie.split("; ").find(cookie => cookie.startsWith(bookmarkCookie + "="));
     if (!saved) return;
@@ -73,7 +73,7 @@ function readBookmark(): Bookmark | undefined {
     return {
       ...value,
       mode: (value.mode === "theory" && value.subject !== "history") ||
-        (value.mode === "questions" && value.subject !== "jlpt") ? "study" : value.mode,
+        (value.mode === "questions" && !supportsQuestions(value.subject)) ? "study" : value.mode,
       scope: typeof value.scope === "string" ? value.scope.slice(0, 80) : "",
       cardId: typeof value.cardId === "string" ? value.cardId.slice(0, 80) : "",
       chapterIndex: Number.isInteger(value.chapterIndex) ? Math.max(0, value.chapterIndex) : 0,
@@ -82,9 +82,26 @@ function readBookmark(): Bookmark | undefined {
   } catch { return; }
 }
 
-export function StudyPage() {
+function writeBookmark(name: string, bookmark: Bookmark) {
+  try {
+    const path = location.pathname.replace(/index\.html$/, "");
+    document.cookie = `${name}=${encodeURIComponent(JSON.stringify(bookmark))}; Max-Age=31536000; Path=${path}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+  } catch { /* Browsing remains available when cookies are blocked. */ }
+}
+
+function progressCookie(subject: Subject, mode: Mode, scope?: string) {
+  const prefix = `study_link_progress_${subject}_${mode}`;
+  return scope === undefined ? prefix : `${prefix}_${encodeURIComponent(scope)}`;
+}
+
+export function StudyPage({ japaneseEdition = false }: { japaneseEdition?: boolean }) {
   const groupId = useId();
-  const [subject, setSubject] = useState<Subject>("history");
+  const copy = interfaceCopy[japaneseEdition ? "ja" : "ko"];
+  const bookmarkCookie = japaneseEdition ? "study_link_bookmark_ja" : "study_link_bookmark";
+  const latestKey = japaneseEdition ? "study-link:latest-ja" : "study-link:latest";
+  const defaultSubject = japaneseEdition ? "korean" : "history";
+  const dataPath = japaneseEdition ? "../data/" : "data/";
+  const [subject, setSubject] = useState<Subject>(defaultSubject);
   const [mode, setMode] = useState<Mode>("study");
   const [deck, setDeck] = useState<Deck>();
   const [practice, setPractice] = useState<Practice[]>([]);
@@ -108,21 +125,21 @@ export function StudyPage() {
 
   useEffect(() => {
     setWrong(readSaved("study-link:wrong", {}));
-    setLatest(readSaved<Attempt | undefined>("study-link:latest", undefined));
+    setLatest(readSaved<Attempt | undefined>(latestKey, undefined));
     setShowAnswers(readSaved<boolean>("study-link:show-answers", true) !== false);
-    const saved = readBookmark();
-    if (saved) {
+    const saved = readBookmark(bookmarkCookie);
+    if (saved && (saved.subject === "korean") === japaneseEdition) {
       setSubject(saved.subject); setMode(saved.mode); setScope(saved.scope);
       setCardId(saved.cardId); setIndex(saved.chapterIndex); setLetter(saved.letter);
     }
     setBookmarkReady(true);
-  }, []);
+  }, [bookmarkCookie, japaneseEdition, latestKey]);
 
   useEffect(() => {
     if (!bookmarkReady) return;
     const controller = new AbortController();
     async function load<T>(file: string): Promise<T> {
-      const response = await fetch(new URL(`data/${file}.json`, document.baseURI), { signal: controller.signal });
+      const response = await fetch(new URL(`${dataPath}${file}.json`, document.baseURI), { signal: controller.signal });
       if (!response.ok) throw new Error("학습 자료를 불러오지 못했습니다.");
       return response.json();
     }
@@ -133,22 +150,22 @@ export function StudyPage() {
       : cards;
     completeDeck.then(data => { if (!controller.signal.aborted) setDeck(data); })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    if (subject === "jlpt") {
-      load<Practice[]>("jlpt-questions").then(data => { if (!controller.signal.aborted) setPractice(data); })
+    if (supportsQuestions(subject)) {
+      load<Practice[]>(subject + "-questions").then(data => { if (!controller.signal.aborted) setPractice(data); })
         .catch(() => { if (!controller.signal.aborted) setPracticeFailed(true); });
     }
     return () => controller.abort();
-  }, [subject, bookmarkReady]);
+  }, [subject, bookmarkReady, dataPath]);
 
   const allCards = deck?.cards ?? [];
-  const groups = Array.from(new Set(allCards.map(card => card.group))).filter(group => mode !== "questions" || isJlptLevel(group));
+  const groups = Array.from(new Set(allCards.map(card => card.group))).filter(group => mode !== "questions" || isQuestionScope(subject, group));
   const cards = scope ? allCards.filter(card => card.group === scope) : allCards;
   const searchTerms = normalized(search).split(/\s+/u).filter(Boolean);
   const compactQuery = compact(search);
   const matchingCards = mode === "study" && searchTerms.length > 0 ? cards.map(card => {
     const huneum = deck?.kanji ? Array.from(card.prompt, letter => deck.kanji?.[letter]?.huneum).join(" ") : "";
-    const pronunciation = [card.pronunciation, ...(card.aliases ?? [])].filter((value): value is string => Boolean(value)).map(compact);
-    const text = normalized([card.prompt, card.answer, card.pronunciation, card.hint, card.detail, huneum, ...(card.aliases ?? [])]
+    const pronunciation = [card.pronunciation, card.hint, ...(card.aliases ?? [])].filter((value): value is string => Boolean(value)).map(compact);
+    const text = normalized([card.prompt, card.answer, card.pronunciation, card.hint, card.detail, card.hanja, huneum, ...(card.aliases ?? [])]
       .filter(Boolean).join(" "));
     let score = searchTerms.every(term => text.includes(term)) ? 1 : 0;
     if (compactQuery) {
@@ -157,7 +174,7 @@ export function StudyPage() {
     }
     return { card, score };
   }).filter(result => result.score > 0).sort((left, right) => right.score - left.score).map(result => result.card) : cards;
-  const practiceCards = subject === "jlpt" ? practice.filter(card => !scope || card.group === scope) : [];
+  const practiceCards = practice.filter(card => !scope || card.group === scope);
   const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : matchingCards;
   const cardIndex = Math.max(0, shownCards.findIndex(item => item.id === cardId));
   const card = shownCards[cardIndex];
@@ -167,32 +184,43 @@ export function StudyPage() {
   const correct = exam.filter((question, item) => answers[item] === question.card.answer).length;
   const isExam = mode === "exam" || mode === "questions";
   const inExamMenu = isExam || mode === "review";
-  const questionCounts = mode === "questions" ? [5, 10, 20].filter(count => count <= practiceCards.length) : [5, 10, 20];
+  const questionCounts = [5, 10, 20].filter(count => count <= (mode === "questions" ? practiceCards.length : cards.length));
   const examLength = questionCounts.includes(length) ? length : (questionCounts[0] ?? 0);
   const savedCardId = cardId || ((mode === "study" || mode === "review") && !letter ? card?.id ?? "" : "");
 
   useEffect(() => {
-    if (!bookmarkReady) return;
+    if (!bookmarkReady || !deck || search.trim() || returnCards.length) return;
     const bookmark: Bookmark = { subject, mode, scope, cardId: savedCardId, chapterIndex: index, letter };
-    try {
-      document.cookie = `${bookmarkCookie}=${encodeURIComponent(JSON.stringify(bookmark))}; Max-Age=31536000; Path=${location.pathname}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-    } catch { /* 쿠키가 차단되어도 현재 화면은 계속 사용할 수 있습니다. */ }
-  }, [bookmarkReady, subject, mode, scope, savedCardId, index, letter]);
+    writeBookmark(bookmarkCookie, bookmark);
+    writeBookmark(progressCookie(subject, mode), bookmark);
+    writeBookmark(progressCookie(subject, mode, scope), bookmark);
+  }, [bookmarkReady, bookmarkCookie, deck, subject, mode, scope, savedCardId, index, letter, search, returnCards.length]);
 
   function reset() {
     setIndex(0); setCardId(""); setLetter(""); setRevealed(false); setExam([]); setAnswers({}); setSubmitted(false);
   }
 
+  function restoreProgress(target: Subject, targetMode: Mode, targetScope?: string) {
+    const saved = readBookmark(progressCookie(target, targetMode, targetScope));
+    setScope(targetScope ?? saved?.scope ?? "");
+    setIndex(saved?.chapterIndex ?? 0);
+    setCardId(saved?.cardId ?? "");
+  }
+
   function chooseSubject(value: Subject) {
     if (subject === value) return;
-    reset(); setScope(""); setSearch(""); setReturnCards([]); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
+    reset(); setSearch(""); setReturnCards([]); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
+    restoreProgress(value, "study");
     setMode("study"); setSubject(value);
   }
 
   function chooseMode(value: Mode) {
     if (value === mode) return;
-    if (value === "questions" && scope && !isJlptLevel(scope)) setScope("");
-    reset(); setReturnCards([]); setMode(value);
+    const previousMode = readBookmark(progressCookie(subject, value));
+    const targetScope = value === "theory" ? "" :
+      previousMode?.scope ?? (value === "questions" && !isQuestionScope(subject, scope) ? "" : scope);
+    reset(); setSearch(""); setReturnCards([]); setMode(value);
+    restoreProgress(subject, value, targetScope);
   }
 
   function submit() {
@@ -205,7 +233,7 @@ export function StudyPage() {
     const result = { subject, correct, total: exam.length, date: new Date().toISOString(), mode };
     setWrong(nextWrong); setLatest(result); setSubmitted(true);
     writeSaved("study-link:wrong", nextWrong);
-    writeSaved("study-link:latest", result);
+    writeSaved(latestKey, result);
     window.scrollTo({ top: 0 });
   }
 
@@ -219,6 +247,26 @@ export function StudyPage() {
       exam, answers, submitted, revealed }]);
     reset(); setMode("study"); setScope(""); setSearch(""); setRevealed(true);
     setLetter(next);
+  }
+
+  function openKoreanCard(next: Card) {
+    setReturnCards(previous => [...previous, { mode, scope, search, cardId: card?.id ?? cardId, letter,
+      exam, answers, submitted, revealed }]);
+    reset(); setMode("study"); setScope(""); setSearch(""); setRevealed(true);
+    setCardId(next.id);
+  }
+
+  function koreanHanja(card: Card) {
+    if (!japaneseEdition || !card.hanja) return null;
+    const related = allCards.filter(other => other.id !== card.id && other.hanja &&
+      Array.from(card.hanja!).some(character => other.hanja!.includes(character))).slice(0, 4);
+    return <section className="kanji-panel" aria-label="漢字語">
+      <strong>漢字語</strong> <span lang="ko">{card.hanja}</span>
+      {related.length > 0 && <div className="kanji-links">
+        <span>同じ漢字を含む単語</span>{related.map(other => <button key={other.id} type="button" className="secondary"
+          lang="ko" onClick={() => openKoreanCard(other)}>{other.prompt}</button>)}
+      </div>}
+    </section>;
   }
 
   function backToCard(original = false) {
@@ -240,9 +288,9 @@ export function StudyPage() {
       setRevealed(false);
     }
     return <div className="controls">
-      <button className="secondary" disabled={current === 0} onClick={() => move(current - 1)}>이전</button>
+      <button className="secondary" disabled={current === 0} onClick={() => move(current - 1)}>{copy.previous}</button>
       <div className="page-number">
-        <input key={`${current}-${total}`} type="text" inputMode="numeric" enterKeyHint="go" aria-label="현재 페이지"
+        <input key={`${current}-${total}`} type="text" inputMode="numeric" enterKeyHint="go" aria-label={copy.page}
           defaultValue={current + 1}
           onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur(); }}
           onBlur={event => {
@@ -253,34 +301,43 @@ export function StudyPage() {
           }} />
         <span>/ {total.toLocaleString()}</span>
       </div>
-      <button className="secondary" disabled={current + 1 >= total} onClick={() => move(current + 1)}>다음</button>
+      <button className="secondary" disabled={current + 1 >= total} onClick={() => move(current + 1)}>{copy.next}</button>
     </div>;
   }
 
-  return <>
+  return <div lang={japaneseEdition ? "ja" : "ko"}>
     <header className="site-header"><div className="shell header-row">
       <a className="brand" href="./"><span>SL</span> STUDY-LINK</a>
-      <a className="download" href={download}>Windows 앱 다운로드 ↗</a>
+        <select className="language-select" aria-label={japaneseEdition ? "表示言語" : "표시 언어"}
+          value={japaneseEdition ? "ja" : "ko"} onChange={event => {
+            const explicitIndex = location.hostname === "d3ohnwj8w5a11y.cloudfront.net";
+            location.assign(event.target.value === "ja" ? (explicitIndex ? "ja/index.html" : "ja/") : "../");
+          }}>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
     </div></header>
     <main className="shell">
-      <div className="subjects" aria-label="학습 과목">{(Object.keys(subjects) as Subject[]).map(key =>
+      {japaneseEdition ? <h1 className="edition-heading">韓国語を学ぶ</h1> : <>
+      <h1 className="edition-heading">한국사·TOEIC·JLPT 무료 학습</h1>
+      <div className="subjects" aria-label="학습 과목">{(["history", "toeic", "jlpt"] as Subject[]).map(key =>
         <button key={key} className="subject" aria-label={subjects[key].name} aria-pressed={subject === key} onClick={() => chooseSubject(key)}>
           <span className="symbol" aria-hidden="true">{subjects[key].symbol}</span>
           <span className="subject-detail"><strong>{subjects[key].name}</strong><small>{subjects[key].caption}</small></span>
           <strong className="subject-compact">{subjects[key].mobileName}</strong>
-        </button>)}</div>
+        </button>)}</div></>}
       <section className="workspace" aria-label={subjects[subject].name}>
-        <nav className="tabs" aria-label="학습 방식">{modes
-          .filter(item => item.id !== "theory" || subject === "history")
-          .map(item => <button key={item.id} aria-pressed={item.id === "exam" ? inExamMenu : mode === item.id}
-            onClick={() => { if (item.id !== "exam" || !inExamMenu) chooseMode(item.id); }}>{item.label}</button>)}</nav>
-        {inExamMenu && !exam.length && <nav className="exam-types" aria-label="모의시험 메뉴">
+        <nav className="tabs" aria-label={copy.studyMode}>{modes
+          .filter(item => item !== "theory" || subject === "history")
+          .map(item => <button key={item} aria-pressed={item === "exam" ? inExamMenu : mode === item}
+            onClick={() => { if (item !== "exam" || !inExamMenu) chooseMode(item); }}>{copy[item]}</button>)}</nav>
+        {inExamMenu && !exam.length && <nav className="exam-types" aria-label={copy.examMenu}>
           <button type="button" className="secondary" aria-pressed={mode === "exam"} onClick={() => chooseMode("exam")}>
-            {subject === "jlpt" ? "단어 시험" : "시험 응시"}
+            {supportsQuestions(subject) ? copy.words : copy.takeExam}
           </button>
-          {subject === "jlpt" && <button type="button" className="secondary" aria-pressed={mode === "questions"}
-            onClick={() => chooseMode("questions")}>문제 시험</button>}
-          <button type="button" className="secondary" aria-pressed={mode === "review"} onClick={() => chooseMode("review")}>오답 복습</button>
+          {supportsQuestions(subject) && <button type="button" className="secondary" aria-pressed={mode === "questions"}
+            onClick={() => chooseMode("questions")}>{copy.questions}</button>}
+          <button type="button" className="secondary" aria-pressed={mode === "review"} onClick={() => chooseMode("review")}>{copy.review}</button>
         </nav>}
         {(mode === "study" || mode === "review") &&
         <div className="answer-settings">
@@ -291,15 +348,17 @@ export function StudyPage() {
             writeSaved("study-link:show-answers", next);
           }}>
             <span className="switch-track" aria-hidden="true" />
-            <span>정답 자동 표시</span>
+            <span>{copy.autoAnswer}</span>
           </button>
-          <small>모든 과목의 카드 학습과 오답 복습에 적용됩니다.</small>
+          <small>{copy.autoAnswerHelp}</small>
         </div>}
         {mode !== "theory" && !exam.length && <div className={mode === "study" ? "study-filters" : "filter"}>
           <div className="scope-field">
-          <label htmlFor={groupId}>{mode === "study" ? "범위" : "학습 범위"}</label>
-          <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); setReturnCards([]); }}>
-            <option value="">전체</option>
+          <label htmlFor={groupId}>{mode === "study" ? copy.scope : copy.studyScope}</label>
+          <select id={groupId} value={scope} onChange={event => {
+            reset(); setReturnCards([]); restoreProgress(subject, mode, event.target.value);
+          }}>
+            <option value="">{copy.all}</option>
             {subject === "jlpt" ? <>
               {groups.some(group => !isJlptLevel(group)) && <optgroup label="상황별 회화">
                 {groups.filter(group => !isJlptLevel(group)).map(group => <option key={group}>{group}</option>)}
@@ -309,18 +368,25 @@ export function StudyPage() {
           </select>
           </div>
         {mode === "study" && <div className="card-search" role="search">
-          <label htmlFor={`${groupId}-search`}>검색</label>
-          <input type="search" id={`${groupId}-search`} value={search} placeholder="단어, 한국어 뜻, 한글 발음"
-            onChange={event => { setSearch(event.target.value); setCardId(""); setLetter(""); setReturnCards([]); setRevealed(false); }} />
+          <label htmlFor={`${groupId}-search`}>{copy.search}</label>
+          <input type="search" id={`${groupId}-search`} value={search} placeholder={copy.placeholder}
+            onChange={event => {
+              const value = event.target.value;
+              setSearch(value); setLetter(""); setReturnCards([]); setRevealed(false);
+              if (value.trim()) setCardId("");
+              else restoreProgress(subject, mode, scope);
+            }} />
         </div>}
         </div>}
-        {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
+        {failed ? <p role="alert">{copy.loadFailed}</p> : !deck ? <p role="status">{copy.loading}</p> : <>
           {!letterNote && (mode === "study" || mode === "review") && card && navigation(shownCards.length)}
-          {mode === "study" && searchTerms.length > 0 && <p className="search-count" role="status">검색 결과 {matchingCards.length.toLocaleString()}개</p>}
+          {mode === "study" && searchTerms.length > 0 && <p className="search-count" role="status">
+            {japaneseEdition ? `検索結果 ${matchingCards.length.toLocaleString()}件` : `검색 결과 ${matchingCards.length.toLocaleString()}개`}</p>}
           {mode === "study" && (returnCards.length > 0 || letterNote) && <div className="related-navigation">
             <button type="button" className="secondary" onClick={() => backToCard()}>
-              {returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>
-            {returnCards.length > 0 && <button type="button" className="secondary" onClick={() => backToCard(true)}>원래 카드로</button>}
+              {japaneseEdition ? "前のカードへ" : returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>
+            {returnCards.length > 0 && <button type="button" className="secondary" onClick={() => backToCard(true)}>
+              {japaneseEdition ? "元のカードへ" : "원래 카드로"}</button>}
           </div>}
           {letterNote && deck.kanji && <article className="card"><small>연관 한자 카드</small><h2 lang="ja">{letter}</h2>
             <div className="answer">
@@ -336,15 +402,14 @@ export function StudyPage() {
             </div>
           </article>}
           {!letterNote && (mode === "study" || mode === "review") && (card ? <>
-            <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>
+            <article className="card"><small>{card.group}</small><h2 lang={japaneseEdition ? "ko" : undefined}>{card.prompt}</h2>{card.hint && <p>
               <span lang={subject === "jlpt" ? "ja" : undefined}>{card.hint}</span>
               {card.pronunciation && <span className="reading-note">{card.pronunciation}</span>}</p>}
-              {card.passage && <p lang="ja" className="passage">{card.passage}</p>}
-              {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}</div>
-                : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
+              {card.passage && <p lang={japaneseEdition ? "ko" : "ja"} className="passage">{card.passage}</p>}
+              {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}{koreanHanja(card)}</div>
+                : <button className="primary" onClick={() => setRevealed(true)}>{copy.reveal}</button>}
             </article>
-          </> : <p>{mode === "review" ? "이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요."
-            : "선택한 범위에 검색 결과가 없습니다. 검색어나 학습 범위를 바꿔 보세요."}</p>)}
+          </> : <p>{mode === "review" ? copy.emptyReview : copy.emptySearch}</p>)}
           {mode === "theory" && chapter && <>
             <div className="filter"><label htmlFor={`${groupId}-chapter`}>찾아보기</label><select id={`${groupId}-chapter`} value={chapterIndex}
               onChange={event => setIndex(Number(event.target.value))}>{deck.chapters?.map((item, position) =>
@@ -354,45 +419,49 @@ export function StudyPage() {
             </article>{navigation(deck.chapters?.length ?? 0)}
           </>}
           {isExam && (!exam.length ? <>
-            <h2>{mode === "questions" ? "JLPT 문제 시험" : subject === "jlpt" ? "JLPT 단어 시험" : "모의시험 시작"}</h2>
+            <h2>{japaneseEdition ? (mode === "questions" ? "韓国語の問題演習" : copy.words) :
+              mode === "questions" ? "JLPT 문제 시험" : subject === "jlpt" ? "JLPT 단어 시험" : copy.examHeading}</h2>
             {mode === "questions" ? <>
+              {japaneseEdition ? <p>語彙・文法・読解の練習問題です。提出後に日本語の解説を確認できます。</p> : <>
               <p>공식 출제 유형을 참고해 만든 한자 읽기·어휘 문맥·문법·독해 연습 문제입니다. 제출하면 한국어 해설을 볼 수 있습니다.</p>
               <p><a href={jlptSamples} target="_blank" rel="noreferrer">JLPT 공식 예제 ↗</a>{" · "}
-                <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p>
-              {practiceFailed ? <p role="alert">문제를 불러오지 못했습니다.</p> :
-                <p>{practice.length ? `선택 범위 ${practiceCards.length}문제` : "문제를 불러오는 중입니다."}</p>}
-            </> : <p>선택 범위에서 연습 문제를 뽑습니다. 제출하면 점수와 해설이 나옵니다.</p>}
-            <div className="filter"><label htmlFor={`${groupId}-length`}>문제 수</label>
+                <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p></>}
+              {practiceFailed ? <p role="alert">{copy.questionError}</p> :
+                <p>{practice.length ? `${copy.selectedScope} ${practiceCards.length}${copy.unit}` : copy.questionLoad}</p>}
+            </> : <p>{copy.examIntro}</p>}
+            <div className="filter"><label htmlFor={`${groupId}-length`}>{copy.questionCount}</label>
               <select id={`${groupId}-length`} value={examLength} disabled={!examLength} onChange={event => setLength(Number(event.target.value))}>
-                {questionCounts.map(count => <option key={count} value={count}>{count}문제</option>)}
+                {questionCounts.map(count => <option key={count} value={count}>{count}{copy.unit}</option>)}
               </select></div>
-            <button className="primary" disabled={mode === "questions" ? !examLength : new Set(cards.map(item => item.answer)).size < 4}
+            <button className="primary" disabled={!examLength || (mode !== "questions" && new Set(cards.map(item => item.answer)).size < 4)}
               onClick={() => setExam(mode === "questions" ? shuffle(practiceCards).slice(0, examLength)
-                .map(card => ({ card, choices: shuffle(card.choices) })) : createExam(cards, examLength))}>시험 시작</button>
-            {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">최근 점수 {latest.correct} / {latest.total}</p>}
+                .map(card => ({ card, choices: shuffle(card.choices) })) : createExam(cards, examLength))}>{copy.examStart}</button>
+            {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">{copy.latest} {latest.correct} / {latest.total}</p>}
           </> : <>
-            {submitted && <div className="answer"><h2>시험 결과 {correct} / {exam.length}</h2>
-              <button className="secondary" onClick={() => chooseMode("review")}>오답 복습</button>{" "}
-              <button className="secondary" onClick={reset}>새 시험</button></div>}
+            {submitted && <div className="answer"><h2>{copy.result} {correct} / {exam.length}</h2>
+              <button className="secondary" onClick={() => chooseMode("review")}>{copy.review}</button>{" "}
+              <button className="secondary" onClick={reset}>{copy.newExam}</button></div>}
             {exam.map(({ card: question, choices }, item) => <fieldset key={question.id}>
-              <legend>{item + 1}. {question.prompt}</legend>{question.hint && <p>{question.hint}</p>}
+              <legend>{item + 1}. <span lang={japaneseEdition && !question.kind ? "ko" : undefined}>{question.prompt}</span></legend>{question.hint && <p>{question.hint}</p>}
               {question.kind && <small>{question.group} · {question.kind}</small>}
-              {question.passage && <p lang="ja" className="passage">{question.passage}</p>}
+              {question.passage && <p lang={japaneseEdition ? "ko" : "ja"} className="passage">{question.passage}</p>}
               {choices.map(choice => <label className="choice" key={choice}>
                 <input type="radio" name={`question-${item}`} checked={answers[item] === choice} disabled={submitted}
                   onChange={() => setAnswers({ ...answers, [item]: choice })} />{choice}
               </label>)}
-              {submitted && <div className="answer"><strong>{answers[item] === question.answer ? "정답" : "오답"} · {question.answer}</strong>
-                {question.detail && <p>{question.detail}</p>}{kanjiNotes(question)}</div>}
+              {submitted && <div className="answer"><strong>{answers[item] === question.answer ? copy.correct : copy.incorrect} · {question.answer}</strong>
+                {question.detail && <p>{question.detail}</p>}{kanjiNotes(question)}{koreanHanja(question)}</div>}
             </fieldset>)}
             {!submitted && <button className="primary" disabled={Object.keys(answers).length !== exam.length}
-              onClick={submit}>제출하기 ({Object.keys(answers).length}/{exam.length})</button>}
+              onClick={submit}>{copy.submit} ({Object.keys(answers).length}/{exam.length})</button>}
           </>)}
         </>}
       </section>
-      <footer className="footer"><div><strong>STUDY-LINK</strong><p>학습 자료와 모의시험은 무료입니다. 시험 기록은 이 브라우저에 저장됩니다.</p>
-        <a href="data/credits.txt">자료 출처</a></div><div><a href="mailto:eodbs0324@gmail.com">광고·제휴 문의</a>
-        <p>자율 후원 · 토스뱅크 1000-2952-7781 김대윤</p></div></footer>
+      <footer className="footer"><div><strong>STUDY-LINK</strong><p>{copy.footer}</p>
+        <a href={`${dataPath}${japaneseEdition ? "korean-credits.txt" : "credits.txt"}`}>{copy.source}</a>{" · "}
+        <a href={japaneseEdition ? "https://d3ohnwj8w5a11y.cloudfront.net/" : "https://d3ohnwj8w5a11y.cloudfront.net/ja/index.html"}
+          lang={japaneseEdition ? "ko" : "ja"}>{japaneseEdition ? "한국어판" : "日本語版"}</a></div>
+        <div><a href="mailto:eodbs0324@gmail.com">{copy.partner}</a><p>{copy.donation}</p></div></footer>
     </main>
-  </>;
+  </div>;
 }
