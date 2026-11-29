@@ -33,3 +33,4 @@ Copyright © 2009–2026 Ulrich Apel. CC BY-SA 3.0.
 https://kanjivg.tagaini.net/ | https://creativecommons.org/licenses/by-sa/3.0/
 Only immediate identifiable components are extracted. Korean position labels and related-character links are added.
 Japanese readings and available meanings are selected from the JLPT word cards and KANJIDIC2. Additional Korean explanations are edited in STUDY-LINK. See jlpt-attribution.txt.
+Where a Korean explanation is unavailable, an exact English KANJIDIC2 gloss is matched to Korean translations from the English Wiktionary-derived en-ko dictionary. The resulting Korean glosses are CC BY-SA 4.0. See toeic-attribution.txt for the full en-ko notices.

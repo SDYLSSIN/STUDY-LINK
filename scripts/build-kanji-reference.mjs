@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 
 const [, , hanjaPath, kanjiVGPath, kanjidicPath = "../LOL.HISTORY/Data/jlpt-kanji.json",
@@ -28,6 +28,20 @@ const readings = new Map(JSON.parse(await readFile(kanjidicPath, "utf8")).map(ro
 }));
 const editedMeanings = new Map((await readFile(new URL("./kanji-japanese-meanings.tsv", import.meta.url), "utf8"))
   .trim().split(/\r?\n/).map(line => line.split("\t")));
+const translations = new Map(JSON.parse(await readFile(resolve(dirname(kanjidicPath), "toeic-dictionary.json"), "utf8"))
+  .map(row => [row.word.toLowerCase(), row.meaning]));
+
+function translateGloss(gloss, huneum) {
+  const options = (gloss ?? "").split(", ").flatMap(term => {
+    const meaning = translations.get(term.trim().toLowerCase());
+    return (meaning ?? "").split(/\s+\/\s+|,\s*/u).map(value => value.trim())
+      .filter(value => /^[가-힣][가-힣 ·()\s-]{0,24}$/u.test(value));
+  });
+  const first = options.find(option => option.length >= 2) ?? options[0];
+  const hints = huneum.split(" · ").map(value => value.replace(/\s[가-힣]$/u, "").slice(0, 2))
+    .filter(value => value.length === 2);
+  return options.find(option => hints.some(hint => option.includes(hint))) ?? first;
+}
 const curated = (await readFile(new URL("./kanji-huneum.tsv", import.meta.url), "utf8")).trim().split(/\r?\n/);
 const isHan = letter => /\p{Script=Han}/u.test(letter);
 const letters = new Set(deck.cards.flatMap(card => Array.from(card.prompt).filter(isHan)));
@@ -84,9 +98,10 @@ for (const letter of letters) {
     structure.parts.map(({ element, position }) => position ? position + " " + element : element).join(" · "));
   if (!huneum && !composition) continue;
   const { japaneseMeaning, englishMeaning, ...readingsForLetter } = readings.get(letter) ?? {};
-  const meaning = japaneseMeaning || editedMeanings.get(letter);
-  notes[letter] = { huneum, ...readingsForLetter, japaneseMeaning: meaning,
-    englishMeaning: meaning ? undefined : englishMeaning, composition, related: manual?.related ?? [] };
+  const meaning = editedMeanings.get(letter) || japaneseMeaning;
+  const translatedMeaning = meaning ? undefined : translateGloss(englishMeaning, huneum);
+  notes[letter] = { huneum, ...readingsForLetter, japaneseMeaning: meaning || translatedMeaning,
+    translatedMeaning: translatedMeaning ? true : undefined, composition, related: manual?.related ?? [] };
 }
 for (const [letter, note] of Object.entries(notes)) {
   const parts = tags.get(letter)?.known;
@@ -109,6 +124,7 @@ await writeFile("public/data/kanji-reference-license.txt", [
   "https://kanjivg.tagaini.net/ | https://creativecommons.org/licenses/by-sa/3.0/",
   "Only immediate identifiable components are extracted. Korean position labels and related-character links are added.",
   "Japanese readings and available meanings are selected from the JLPT word cards and KANJIDIC2. Additional Korean explanations are edited in STUDY-LINK. See jlpt-attribution.txt.",
+  "Where a Korean explanation is unavailable, an exact English KANJIDIC2 gloss is matched to Korean translations from the English Wiktionary-derived en-ko dictionary. The resulting Korean glosses are CC BY-SA 4.0. See toeic-attribution.txt for the full en-ko notices.",
   "",
 ].join("\n"));
 console.log(`${Object.keys(notes).length} characters; ${Object.values(notes).filter(note => note.huneum).length} Korean readings; ${Object.values(notes).filter(note => note.composition).length} compositions`);

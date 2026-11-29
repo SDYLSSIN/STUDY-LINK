@@ -311,7 +311,9 @@ export function StudyPage() {
           {letterNote && deck.kanji && <article className="card"><small>연관 한자 카드</small><h2 lang="ja">{letter}</h2>
             <div className="answer">
               <strong>일본어 뜻</strong>
-              <p>{letterNote.japaneseMeaning ?? (letterNote.englishMeaning ? <span lang="en">{letterNote.englishMeaning} (영어 풀이)</span> : "뜻 자료 없음")}</p>
+              <p>{letterNote.japaneseMeaning ?? "한국어 뜻 자료 없음"}
+                {letterNote.translatedMeaning && <small className="reading-note">사전 뜻 번역</small>}
+              </p>
               {letterNote.representative && <p><b>대표 읽기</b>
                 <span className="reading-note" lang="ja">{letterNote.representative}</span>
                 {letterNote.koreanPronunciation && <span className="reading-note">{letterNote.koreanPronunciation}</span>}

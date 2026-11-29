@@ -2,7 +2,7 @@ import { useState } from "react";
 
 export type Kanji = {
   huneum: string; reading?: string; representative?: string; koreanPronunciation?: string;
-  japaneseMeaning?: string; englishMeaning?: string; composition?: string; related: string[];
+  japaneseMeaning?: string; translatedMeaning?: boolean; composition?: string; related: string[];
 };
 
 export function KanjiExplanation({ word, notes, openCard }: {
