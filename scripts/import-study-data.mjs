@@ -1,14 +1,36 @@
 import { readFile, writeFile, copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const source = resolve(process.argv[2] ?? "../LOL.HISTORY/Data");
+const args = process.argv.slice(2);
+const source = resolve(args.find(arg => arg !== "--toeic-only") ?? "../LOL.HISTORY/Data");
 const target = resolve("public/data");
 await mkdir(target, { recursive: true });
 const read = async file => JSON.parse(await readFile(resolve(source, file + ".json"), "utf8"));
 const write = (name, value) => writeFile(resolve(target, name + ".json"), JSON.stringify(value) + "\n");
+const toeic = await read("toeic-core");
+const coreCards = toeic.map(row => ({ id: row.word, group: row.topic, prompt: row.word, answer: row.meaning, detail: row.usage }));
+const additionalCards = (await readFile(new URL("./toeic-additions.tsv", import.meta.url), "utf8"))
+  .trim().split(/\r?\n/).map((line, index) => {
+    const [group, prompt, answer, detail, extra] = line.split("\t");
+    if (!group || !prompt || !answer || !detail || extra !== undefined)
+      throw new Error(`Invalid TOEIC card at line ${index + 1}`);
+    return { id: prompt, group, prompt, answer, detail };
+  });
+const toeicCards = [...coreCards, ...additionalCards];
+const normalizedIds = toeicCards.map(card => card.id.normalize("NFKC").toLowerCase().trim());
+if (new Set(normalizedIds).size !== normalizedIds.length) {
+  throw new Error("Duplicate TOEIC vocabulary IDs");
+}
+await write("toeic", { cards: toeicCards });
+const toeicAttribution = await readFile(resolve(source, "toeic-attribution.txt"), "utf8");
+await writeFile(resolve(target, "toeic-attribution.txt"), toeicAttribution.trimEnd() + "\n\n" +
+  "STUDY-LINK 웹 단어장 추가 카드의 한국어 풀이와 용례는 직접 작성했습니다.\n" +
+  "학습 단어장 구성 참고: https://www.dokjongban.com/voca-rank20-mem/\n" +
+  "독종반의 순위, 단어 목록, 번역 및 예문은 재배포하지 않습니다.\n");
+if (args.includes("--toeic-only")) process.exit(0);
+
 const history = await read("history");
 const theory = await read("theory");
-const toeic = await read("toeic-core");
 const jlpt = await read("jlpt-vocabulary");
 const n2Meanings = new Map((await readFile(new URL("./jlpt-n2-korean-additions.tsv", import.meta.url), "utf8"))
   .trim().split(/\r?\n/).map(line => line.split("\t")));
@@ -36,13 +58,10 @@ await write("history", {
   })),
   chapters: theory.map(({ Number, Title, Overview, Sections }) => ({ Number, Title, Overview, Sections })),
 });
-await write("toeic", {
-  cards: toeic.map(row => ({ id: row.word, group: row.topic, prompt: row.word, answer: row.meaning, detail: row.usage })),
-});
 await write("jlpt", {
   cards: [...japaneseCards, ...conversations],
 });
-for (const file of ["jlpt-attribution.txt", "toeic-attribution.txt", "jlpt-edrdg-jmDict.html",
+for (const file of ["jlpt-attribution.txt", "jlpt-edrdg-jmDict.html",
   "jlpt-edrdg-kanjidic.html", "jlpt-edrdg-kanjidic-dtd.html", "jlpt-edrdg-license.html"]) {
   await copyFile(resolve(source, file), resolve(target, file));
 }

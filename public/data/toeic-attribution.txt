@@ -46,3 +46,7 @@ released under CC BY-SA 4.0, preserving CMUdict's original notice. Gaps were
 filled offline by converting eSpeak NG phonemes. Such rows have estimated=true.
 https://github.com/espeak-ng/espeak-ng
 https://github.com/echogarden-project/espeak-ng-emscripten (v0.3.5 build tool)
+
+STUDY-LINK 웹 단어장 추가 카드의 한국어 풀이와 용례는 직접 작성했습니다.
+학습 단어장 구성 참고: https://www.dokjongban.com/voca-rank20-mem/
+독종반의 순위, 단어 목록, 번역 및 예문은 재배포하지 않습니다.
