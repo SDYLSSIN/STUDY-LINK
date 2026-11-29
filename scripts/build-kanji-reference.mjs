@@ -1,18 +1,33 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 
-const [, , hanjaPath, kanjiVGPath, kanjidicPath = "../LOL.HISTORY/Data/jlpt-kanji.json"] = process.argv;
-if (!hanjaPath || !kanjiVGPath) throw new Error("Usage: node scripts/build-kanji-reference.mjs <hanja.txt> <kanjivg.xml.gz> [jlpt-kanji.json]");
+const [, , hanjaPath, kanjiVGPath, kanjidicPath = "../LOL.HISTORY/Data/jlpt-kanji.json",
+  readingScript = "../scripts/japanese-reading.js"] = process.argv;
+if (!hanjaPath || !kanjiVGPath) throw new Error("Usage: node scripts/build-kanji-reference.mjs <hanja.txt> <kanjivg.xml.gz> [jlpt-kanji.json] [japanese-reading.js]");
 
 const hangul = await readFile(hanjaPath, "utf8");
 const xml = gunzipSync(await readFile(kanjiVGPath)).toString("utf8");
 const deck = JSON.parse(await readFile("public/data/jlpt.json", "utf8"));
+const { hiragana, japaneseReading } = createRequire(import.meta.url)(resolve(readingScript));
+const standaloneWords = new Map(deck.cards.filter(card => /^\p{Script=Han}$/u.test(card.prompt)).map(card => [card.prompt, card]));
 const readings = new Map(JSON.parse(await readFile(kanjidicPath, "utf8")).map(row => {
-  const entries = [row.onReading?.split(", ")[0], row.kunReading?.split(", ")[0]].filter(Boolean);
-  const kana = entries.map(reading => reading.replace(/[.-]/g, "").replace(/[ァ-ヶ]/g,
-    letter => String.fromCharCode(letter.charCodeAt(0) - 0x60)));
-  return [row.literal, [...new Set(kana)].join(" · ")];
+  const spoken = value => hiragana(value ?? "").replace(/[.-]/g, "");
+  const on = spoken(row.onReading?.split(", ")[0]);
+  const kun = spoken(row.kunReading?.split(", ")[0]);
+  const word = standaloneWords.get(row.literal);
+  const representative = spoken(word?.hint) || kun || on;
+  return [row.literal, {
+    reading: [...new Set([on, kun].filter(Boolean))].join(" · ") || undefined,
+    representative: representative || undefined,
+    koreanPronunciation: (word?.pronunciation || japaneseReading(representative, "")) || undefined,
+    japaneseMeaning: word?.answer || row.koreanMeaning || undefined,
+    englishMeaning: row.englishMeaning || undefined,
+  }];
 }));
+const editedMeanings = new Map((await readFile(new URL("./kanji-japanese-meanings.tsv", import.meta.url), "utf8"))
+  .trim().split(/\r?\n/).map(line => line.split("\t")));
 const curated = (await readFile(new URL("./kanji-huneum.tsv", import.meta.url), "utf8")).trim().split(/\r?\n/);
 const isHan = letter => /\p{Script=Han}/u.test(letter);
 const letters = new Set(deck.cards.flatMap(card => Array.from(card.prompt).filter(isHan)));
@@ -68,7 +83,10 @@ for (const letter of letters) {
   const composition = manual?.composition || (structure && (structure.partial ? "구성 일부 · " : "") +
     structure.parts.map(({ element, position }) => position ? position + " " + element : element).join(" · "));
   if (!huneum && !composition) continue;
-  notes[letter] = { huneum, reading: readings.get(letter) || undefined, composition, related: manual?.related ?? [] };
+  const { japaneseMeaning, englishMeaning, ...readingsForLetter } = readings.get(letter) ?? {};
+  const meaning = japaneseMeaning || editedMeanings.get(letter);
+  notes[letter] = { huneum, ...readingsForLetter, japaneseMeaning: meaning,
+    englishMeaning: meaning ? undefined : englishMeaning, composition, related: manual?.related ?? [] };
 }
 for (const [letter, note] of Object.entries(notes)) {
   const parts = tags.get(letter)?.known;
@@ -90,7 +108,7 @@ await writeFile("public/data/kanji-reference-license.txt", [
   "Copyright © 2009–2026 Ulrich Apel. CC BY-SA 3.0.",
   "https://kanjivg.tagaini.net/ | https://creativecommons.org/licenses/by-sa/3.0/",
   "Only immediate identifiable components are extracted. Korean position labels and related-character links are added.",
-  "Japanese readings are selected from KANJIDIC2 and rendered in hiragana. See jlpt-attribution.txt for the source and license.",
+  "Japanese readings and available meanings are selected from the JLPT word cards and KANJIDIC2. Additional Korean explanations are edited in STUDY-LINK. See jlpt-attribution.txt.",
   "",
 ].join("\n"));
 console.log(`${Object.keys(notes).length} characters; ${Object.values(notes).filter(note => note.huneum).length} Korean readings; ${Object.values(notes).filter(note => note.composition).length} compositions`);

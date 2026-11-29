@@ -48,6 +48,7 @@ select { max-width:100%; padding:7px 12px; border:1px solid var(--line); border-
 .kanji-links button[aria-pressed=true], .exam-types button[aria-pressed=true] { color:white; background:var(--accent); }
 .kanji-entry strong { font-size:1.22rem; margin-right:5px; }
 .reading-note { display:inline-block; color:var(--muted); margin-inline-start:8px; font-size:.9em; }
+.related-navigation { display:flex; flex-wrap:wrap; gap:6px; margin-block:8px; }
 .kanji-entry p { margin:2px 0 0; font-size:.88rem; }
 .passage { background:var(--paper); padding:10px 12px; border-radius:8px; white-space:pre-wrap; }
 .primary, .secondary { min-height:40px; border:1px solid var(--accent); border-radius:8px; padding:7px 14px; color:white; background:var(--accent); cursor:pointer; font-weight:700; }

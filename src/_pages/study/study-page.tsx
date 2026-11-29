@@ -217,20 +217,18 @@ export function StudyPage() {
   function openRelatedCard(next: string) {
     setReturnCards(previous => [...previous, { mode, scope, search, cardId: card?.id ?? cardId, letter,
       exam, answers, submitted, revealed }]);
-    const match = allCards.find(item => item.prompt === next);
     reset(); setMode("study"); setScope(""); setSearch(""); setRevealed(true);
-    if (match) setCardId(match.id);
-    else setLetter(next);
+    setLetter(next);
   }
 
-  function backToCard() {
-    const previous = returnCards[returnCards.length - 1];
+  function backToCard(original = false) {
+    const previous = returnCards[original ? 0 : returnCards.length - 1];
     reset();
     if (!previous) return;
     setMode(previous.mode); setScope(previous.scope); setSearch(previous.search);
     setCardId(previous.cardId); setLetter(previous.letter);
     setExam(previous.exam); setAnswers(previous.answers); setSubmitted(previous.submitted); setRevealed(previous.revealed);
-    setReturnCards(returnCards.slice(0, -1));
+    setReturnCards(original ? [] : returnCards.slice(0, -1));
   }
 
   function navigation(total: number) {
@@ -305,10 +303,21 @@ export function StudyPage() {
           {searchTerms.length > 0 && <span role="status">검색 결과 {matchingCards.length.toLocaleString()}개</span>}
         </div>}
         {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
-          {mode === "study" && (returnCards.length > 0 || letterNote) && <button type="button" className="secondary" onClick={backToCard}>
-            {returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>}
+          {mode === "study" && (returnCards.length > 0 || letterNote) && <div className="related-navigation">
+            <button type="button" className="secondary" onClick={() => backToCard()}>
+              {returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>
+            {returnCards.length > 0 && <button type="button" className="secondary" onClick={() => backToCard(true)}>원래 카드로</button>}
+          </div>}
           {letterNote && deck.kanji && <article className="card"><small>연관 한자 카드</small><h2 lang="ja">{letter}</h2>
-            <div className="answer"><KanjiExplanation key={letter} word={letter} notes={deck.kanji} openCard={openRelatedCard} /></div>
+            <div className="answer">
+              <strong>일본어 뜻</strong>
+              <p>{letterNote.japaneseMeaning ?? (letterNote.englishMeaning ? <span lang="en">{letterNote.englishMeaning} (영어 풀이)</span> : "뜻 자료 없음")}</p>
+              {letterNote.representative && <p><b>대표 읽기</b>
+                <span className="reading-note" lang="ja">{letterNote.representative}</span>
+                {letterNote.koreanPronunciation && <span className="reading-note">{letterNote.koreanPronunciation}</span>}
+              </p>}
+              <KanjiExplanation key={letter} word={letter} notes={deck.kanji} openCard={openRelatedCard} />
+            </div>
           </article>}
           {!letterNote && (mode === "study" || mode === "review") && (card ? <>
             <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>
