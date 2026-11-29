@@ -2,7 +2,7 @@
 * { box-sizing:border-box; }
 body { margin:0; color:var(--ink); background:var(--paper); font-family:system-ui,"Malgun Gothic","Yu Gothic",sans-serif; }
 a { color:var(--accent); text-underline-offset:3px; }
-button, select { font:inherit; }
+button, select, input { font:inherit; }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #46997c; outline-offset:3px; }
 .shell { width:min(calc(100% - 36px), 1050px); margin-inline:auto; }
 .site-header { border-bottom:1px solid var(--line); }
@@ -31,6 +31,10 @@ p { color:var(--muted); line-height:1.65; }
 @media(prefers-reduced-motion:reduce) { .switch-track::after { transition:none; } }
 .filter, .controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-block:12px; }
 .filter label { font-size:.9rem; font-weight:700; }
+.card-search { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-block:12px; }
+.card-search label { font-size:.9rem; font-weight:700; }
+.card-search input { flex:1 1 180px; min-width:0; max-width:340px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; color:var(--ink); }
+.card-search span { color:var(--muted); font-size:.88rem; }
 select { max-width:100%; padding:7px 12px; border:1px solid var(--line); border-radius:7px; background:white; color:var(--ink); }
 .card { margin-block:16px; padding:clamp(17px,4vw,35px); border:1px solid var(--line); border-radius:13px; background:var(--paper); }
 .card small { color:var(--accent); font-weight:700; }

@@ -64,6 +64,7 @@ export function StudyPage() {
   const [practiceFailed, setPracticeFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scope, setScope] = useState("");
+  const [search, setSearch] = useState("");
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [showAnswers, setShowAnswers] = useState(true);
@@ -98,8 +99,14 @@ export function StudyPage() {
   const allCards = deck?.cards ?? [];
   const groups = Array.from(new Set(allCards.map(card => card.group)));
   const cards = scope ? allCards.filter(card => card.group === scope) : allCards;
+  const searchTerms = search.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
+  const matchingCards = mode === "study" && searchTerms.length > 0 ? cards.filter(card => {
+    const text = [card.prompt, card.answer, card.pronunciation, card.hint, card.detail]
+      .filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
+    return searchTerms.every(term => text.includes(term));
+  }) : cards;
   const practiceCards = subject === "jlpt" ? practice.filter(card => !scope || card.group === scope) : [];
-  const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : cards;
+  const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : matchingCards;
   const card = shownCards[index];
   const chapter = deck?.chapters?.[index];
   const correct = exam.filter((question, item) => answers[item] === question.card.answer).length;
@@ -113,7 +120,7 @@ export function StudyPage() {
 
   function chooseSubject(value: Subject) {
     if (subject === value) return;
-    reset(); setScope(""); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
+    reset(); setScope(""); setSearch(""); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
     setMode("study"); setSubject(value);
   }
 
@@ -183,6 +190,12 @@ export function StudyPage() {
             <option value="">전체</option>{groups.map(group => <option key={group}>{group}</option>)}
           </select>
         </div>}
+        {mode === "study" && deck && <div className="card-search" role="search">
+          <label htmlFor={`${groupId}-search`}>카드 검색</label>
+          <input type="search" id={`${groupId}-search`} value={search} placeholder="단어, 한국어 뜻, 한글 발음"
+            onChange={event => { setSearch(event.target.value); setIndex(0); setRevealed(false); }} />
+          {searchTerms.length > 0 && <span role="status">검색 결과 {matchingCards.length.toLocaleString()}개</span>}
+        </div>}
         {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
           {(mode === "study" || mode === "review") && (card ? <>
             <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>{card.hint}</p>}
@@ -191,7 +204,8 @@ export function StudyPage() {
               {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
             </article>{navigation(shownCards.length)}
-          </> : <p>이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요.</p>)}
+          </> : <p>{mode === "review" ? "이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요."
+            : "선택한 범위에 검색 결과가 없습니다. 검색어나 학습 범위를 바꿔 보세요."}</p>)}
           {mode === "theory" && chapter && <>
             <div className="filter"><label htmlFor={`${groupId}-chapter`}>찾아보기</label><select id={`${groupId}-chapter`} value={index}
               onChange={event => setIndex(Number(event.target.value))}>{deck.chapters?.map((item, position) =>
