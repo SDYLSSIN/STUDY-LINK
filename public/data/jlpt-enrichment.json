@@ -1,0 +1,732 @@
+[
+  {
+    "id": "jlpt-enrichment-形骸化",
+    "group": "N1",
+    "prompt": "形骸化",
+    "hint": "けいがいか",
+    "answer": "형식만 남게 됨",
+    "detail": "苦情を記録する制度はあるが、対策に反映されず、制度そのものが形骸化している。"
+  },
+  {
+    "id": "jlpt-enrichment-硬直化",
+    "group": "N1",
+    "prompt": "硬直化",
+    "hint": "こうちょくか",
+    "answer": "유연성을 잃고 경직됨",
+    "detail": "決裁の手順を例外なく守るうちに、組織全体が硬直化し、緊急時にも対応できなくなった。"
+  },
+  {
+    "id": "jlpt-enrichment-空洞化",
+    "group": "N1",
+    "prompt": "空洞化",
+    "hint": "くうどうか",
+    "answer": "핵심이 빠져 공동화됨",
+    "detail": "工場が次々と移転した結果、地域の産業が空洞化した。"
+  },
+  {
+    "id": "jlpt-enrichment-画一化",
+    "group": "N1",
+    "prompt": "画一化",
+    "hint": "かくいつか",
+    "answer": "획일화",
+    "detail": "どの店舗も同じ品ぞろえになり、町の商業が画一化してきた。"
+  },
+  {
+    "id": "jlpt-enrichment-陳腐化",
+    "group": "N1",
+    "prompt": "陳腐化",
+    "hint": "ちんぷか",
+    "answer": "진부해짐, 낡아짐",
+    "detail": "新技術の登場によって、導入したばかりの機器が早くも陳腐化した。"
+  },
+  {
+    "id": "jlpt-enrichment-軋轢",
+    "group": "N1",
+    "prompt": "軋轢",
+    "hint": "あつれき",
+    "answer": "마찰, 알력",
+    "detail": "業務分担をめぐって、長年協力してきた二部署の間に軋轢が生じた。"
+  },
+  {
+    "id": "jlpt-enrichment-齟齬",
+    "group": "N1",
+    "prompt": "齟齬",
+    "hint": "そご",
+    "answer": "불일치, 어긋남",
+    "detail": "契約書と担当者の説明に齟齬があり、両方を突き合わせる必要がある。"
+  },
+  {
+    "id": "jlpt-enrichment-弊害",
+    "group": "N1",
+    "prompt": "弊害",
+    "hint": "へいがい",
+    "answer": "폐해",
+    "detail": "短期間の成果だけを重視すると、基礎研究が軽視されるという弊害が生じる。"
+  },
+  {
+    "id": "jlpt-enrichment-歪曲",
+    "group": "N1",
+    "prompt": "歪曲",
+    "hint": "わいきょく",
+    "answer": "왜곡",
+    "detail": "発言の前後を切り取った記事によって、話し手の意図が歪曲された。"
+  },
+  {
+    "id": "jlpt-enrichment-懸念",
+    "group": "N1",
+    "prompt": "懸念",
+    "hint": "けねん",
+    "answer": "우려",
+    "detail": "営業時間の短縮によって利用者が減るのではないかという懸念がある。"
+  },
+  {
+    "id": "jlpt-enrichment-反芻",
+    "group": "N1",
+    "prompt": "反芻",
+    "hint": "はんすう",
+    "answer": "되새김, 곱씹음",
+    "detail": "帰宅してからも、先生の言葉を何度も心の中で反芻した。"
+  },
+  {
+    "id": "jlpt-enrichment-葛藤",
+    "group": "N1",
+    "prompt": "葛藤",
+    "hint": "かっとう",
+    "answer": "갈등",
+    "detail": "家族と暮らしたい気持ちと海外で働きたい気持ちの間で葛藤があった。"
+  },
+  {
+    "id": "jlpt-enrichment-逡巡",
+    "group": "N1",
+    "prompt": "逡巡",
+    "hint": "しゅんじゅん",
+    "answer": "망설임, 주저",
+    "detail": "提出ボタンを前に、今出すべきか翌朝まで待つべきかと逡巡した。"
+  },
+  {
+    "id": "jlpt-enrichment-抜本的",
+    "group": "N1",
+    "prompt": "抜本的",
+    "hint": "ばっぽんてき",
+    "answer": "근본적인",
+    "detail": "細かな手順の変更では解決せず、規則の目的から問い直す抜本的な改革が必要だ。"
+  },
+  {
+    "id": "jlpt-enrichment-恣意的",
+    "group": "N1",
+    "prompt": "恣意的",
+    "hint": "しいてき",
+    "answer": "자의적인",
+    "detail": "評価者が自分に都合のよい指標だけを選ぶ恣意的な運用が問題になった。"
+  },
+  {
+    "id": "jlpt-enrichment-画期的",
+    "group": "N1",
+    "prompt": "画期的",
+    "hint": "かっきてき",
+    "answer": "획기적인",
+    "detail": "この装置は測定に必要な試料を従来の百分の一に減らす画期的な発明だ。"
+  },
+  {
+    "id": "jlpt-enrichment-漸進的",
+    "group": "N1",
+    "prompt": "漸進的",
+    "hint": "ぜんしんてき",
+    "answer": "점진적인",
+    "detail": "一斉に制度を切り替えず、地域ごとに段階を踏む漸進的な移行を選んだ。"
+  },
+  {
+    "id": "jlpt-enrichment-可逆的",
+    "group": "N1",
+    "prompt": "可逆的",
+    "hint": "かぎゃくてき",
+    "answer": "가역적인",
+    "detail": "条件を元に戻すと試料も最初の状態に戻るため、この変化は可逆的だ。"
+  },
+  {
+    "id": "jlpt-enrichment-阻む",
+    "group": "N1",
+    "prompt": "阻む",
+    "hint": "はばむ",
+    "answer": "막다, 가로막다",
+    "detail": "予算の不足が、試験運用から本格導入へ移る道を阻むことになった。"
+  },
+  {
+    "id": "jlpt-enrichment-覆す",
+    "group": "N1",
+    "prompt": "覆す",
+    "hint": "くつがえす",
+    "answer": "뒤집다",
+    "detail": "新たな史料の発見は、長年支持されてきた仮説を覆すことになった。"
+  },
+  {
+    "id": "jlpt-enrichment-促す",
+    "group": "N1",
+    "prompt": "促す",
+    "hint": "うながす",
+    "answer": "촉구하다, 유도하다",
+    "detail": "司会者は議論が止まらないよう、まだ発言していない人に発言を促すことにした。"
+  },
+  {
+    "id": "jlpt-enrichment-貫く",
+    "group": "N1",
+    "prompt": "貫く",
+    "hint": "つらぬく",
+    "answer": "관철하다",
+    "detail": "批判があっても、担当者は公開を優先するという立場を最後まで貫くべきだと判断した。"
+  },
+  {
+    "id": "jlpt-enrichment-見据える",
+    "group": "N1",
+    "prompt": "見据える",
+    "hint": "みすえる",
+    "answer": "내다보고 고려하다",
+    "detail": "担当者は人口構成の長期的な変化を見据える必要があると考え、設備の規模を決めた。"
+  },
+  {
+    "id": "jlpt-enrichment-踏襲",
+    "group": "N1",
+    "prompt": "踏襲",
+    "hint": "とうしゅう",
+    "answer": "답습",
+    "detail": "新制度と称しているが、審査基準は旧制度をほぼそのまま踏襲している。"
+  },
+  {
+    "id": "jlpt-enrichment-払拭",
+    "group": "N1",
+    "prompt": "払拭",
+    "hint": "ふっしょく",
+    "answer": "불식",
+    "detail": "契約を公開するだけでは、審査への根強い不信を払拭できなかった。"
+  },
+  {
+    "id": "jlpt-enrichment-黙認",
+    "group": "N1",
+    "prompt": "黙認",
+    "hint": "もくにん",
+    "answer": "묵인",
+    "detail": "担当者は違反を知っていたが、処分を避けるため事実上黙認していた。"
+  },
+  {
+    "id": "jlpt-enrichment-撤回",
+    "group": "N1",
+    "prompt": "撤回",
+    "hint": "てっかい",
+    "answer": "철회",
+    "detail": "説明の前提が誤っていたため、会社は先週の発表を撤回した。"
+  },
+  {
+    "id": "jlpt-enrichment-端的",
+    "group": "N1",
+    "prompt": "端的",
+    "hint": "たんてき",
+    "answer": "단적으로, 간결하고 명확함",
+    "detail": "長い議論の論点を一文で端的に示したので、初参加の人も理解できた。"
+  },
+  {
+    "id": "jlpt-enrichment-婉曲",
+    "group": "N1",
+    "prompt": "婉曲",
+    "hint": "えんきょく",
+    "answer": "완곡함",
+    "detail": "反対とは言わず「再考の余地があります」と婉曲に伝えた。"
+  },
+  {
+    "id": "jlpt-enrichment-露骨",
+    "group": "N1",
+    "prompt": "露骨",
+    "hint": "ろこつ",
+    "answer": "노골적임",
+    "detail": "司会者は気に入った意見だけを取り上げ、好みが露骨に表れた。"
+  },
+  {
+    "id": "jlpt-enrichment-漠然",
+    "group": "N1",
+    "prompt": "漠然",
+    "hint": "ばくぜん",
+    "answer": "막연함",
+    "detail": "不安はあるのに、何が心配なのか自分でも分からず漠然としている。"
+  },
+  {
+    "id": "jlpt-enrichment-厳密",
+    "group": "N1",
+    "prompt": "厳密",
+    "hint": "げんみつ",
+    "answer": "엄밀함",
+    "detail": "比較する二群の条件が本当に同じかどうか、記録を厳密に検証する。"
+  },
+  {
+    "id": "jlpt-enrichment-兆候",
+    "group": "N1",
+    "prompt": "兆候",
+    "hint": "ちょうこう",
+    "answer": "징후",
+    "detail": "目立った故障はなかったが、温度の小さな上昇が異常の兆候だった。"
+  },
+  {
+    "id": "jlpt-enrichment-契機",
+    "group": "N1",
+    "prompt": "契機",
+    "hint": "けいき",
+    "answer": "계기",
+    "detail": "審査の誤りを契機に、異議申立ての仕組みが見直された。"
+  },
+  {
+    "id": "jlpt-enrichment-折衝",
+    "group": "N1",
+    "prompt": "折衝",
+    "hint": "せっしょう",
+    "answer": "교섭",
+    "detail": "負担額を決めるため、三つの自治体が水面下で折衝を重ねた。"
+  },
+  {
+    "id": "jlpt-enrichment-渦中",
+    "group": "N1",
+    "prompt": "渦中",
+    "hint": "かちゅう",
+    "answer": "소용돌이 한가운데",
+    "detail": "混乱の渦中にいた当事者ほど、全体の経緯は見えにくい。"
+  },
+  {
+    "id": "jlpt-enrichment-発端",
+    "group": "N1",
+    "prompt": "発端",
+    "hint": "ほったん",
+    "answer": "발단",
+    "detail": "意見の対立の発端は、一通の短い通知だった。"
+  },
+  {
+    "id": "jlpt-enrichment-余地",
+    "group": "N1",
+    "prompt": "余地",
+    "hint": "よち",
+    "answer": "여지",
+    "detail": "採否はまだ決まっておらず、案を修正する余地が残っている。"
+  },
+  {
+    "id": "jlpt-enrichment-盲点",
+    "group": "N1",
+    "prompt": "盲点",
+    "hint": "もうてん",
+    "answer": "맹점",
+    "detail": "利用者だけを調べて、利用を断念した人を除外したのは調査の盲点だった。"
+  },
+  {
+    "id": "jlpt-enrichment-綻び",
+    "group": "N1",
+    "prompt": "綻び",
+    "hint": "ほころび",
+    "answer": "터진 틈, 허점",
+    "detail": "順調に見えた計画も、引き継ぎの段階で小さな綻びが見え始めた。"
+  },
+  {
+    "id": "jlpt-enrichment-歯止め",
+    "group": "N1",
+    "prompt": "歯止め",
+    "hint": "はどめ",
+    "answer": "제동, 억제책",
+    "detail": "無制限に増える費用に歯止めをかけるため、上限を定めた。"
+  },
+  {
+    "id": "jlpt-enrichment-手掛かり",
+    "group": "N1",
+    "prompt": "手掛かり",
+    "hint": "てがかり",
+    "answer": "실마리",
+    "detail": "消えた記録を探す手掛かりになったのは、余白に残された番号だった。"
+  },
+  {
+    "id": "jlpt-enrichment-足がかり",
+    "group": "N1",
+    "prompt": "足がかり",
+    "hint": "あしがかり",
+    "answer": "발판",
+    "detail": "小規模な実験の成功を足がかりにして、近隣の施設にも試験を広げた。"
+  },
+  {
+    "id": "jlpt-enrichment-後ろ盾",
+    "group": "N1",
+    "prompt": "後ろ盾",
+    "hint": "うしろだて",
+    "answer": "뒤에서 지원하는 세력",
+    "detail": "若い提案者は、部長の後ろ盾を得て計画を会議に出すことができた。"
+  },
+  {
+    "id": "jlpt-enrichment-軌跡",
+    "group": "N1",
+    "prompt": "軌跡",
+    "hint": "きせき",
+    "answer": "발자취, 궤적"
+  },
+  {
+    "id": "jlpt-enrichment-軽率",
+    "group": "N1",
+    "prompt": "軽率",
+    "hint": "けいそつ",
+    "answer": "경솔함"
+  },
+  {
+    "id": "jlpt-enrichment-快挙",
+    "group": "N1",
+    "prompt": "快挙",
+    "hint": "かいきょ",
+    "answer": "쾌거"
+  },
+  {
+    "id": "jlpt-enrichment-助長",
+    "group": "N1",
+    "prompt": "助長",
+    "hint": "じょちょう",
+    "answer": "조장, 더 키움"
+  },
+  {
+    "id": "jlpt-enrichment-見返り",
+    "group": "N1",
+    "prompt": "見返り",
+    "hint": "みかえり",
+    "answer": "대가, 보답"
+  },
+  {
+    "id": "jlpt-enrichment-結成",
+    "group": "N1",
+    "prompt": "結成",
+    "hint": "けっせい",
+    "answer": "팀이나 조직을 결성함"
+  },
+  {
+    "id": "jlpt-enrichment-つくづく",
+    "group": "N1",
+    "prompt": "つくづく",
+    "hint": "つくづく",
+    "answer": "절실히, 뼈저리게"
+  },
+  {
+    "id": "jlpt-enrichment-ほぐれる",
+    "group": "N1",
+    "prompt": "ほぐれる",
+    "hint": "ほぐれる",
+    "answer": "긴장이나 엉킨 것이 풀리다"
+  },
+  {
+    "id": "jlpt-enrichment-尺度",
+    "group": "N1",
+    "prompt": "尺度",
+    "hint": "しゃくど",
+    "answer": "척도, 판단 기준"
+  },
+  {
+    "id": "jlpt-enrichment-肝心",
+    "group": "N1",
+    "prompt": "肝心",
+    "hint": "かんじん",
+    "answer": "가장 중요함, 핵심"
+  },
+  {
+    "id": "jlpt-enrichment-捗る",
+    "group": "N1",
+    "prompt": "捗る",
+    "hint": "はかどる",
+    "answer": "일이 순조롭게 진척되다"
+  },
+  {
+    "id": "jlpt-enrichment-辛抱",
+    "group": "N1",
+    "prompt": "辛抱",
+    "hint": "しんぼう",
+    "answer": "참고 견딤"
+  },
+  {
+    "id": "jlpt-enrichment-しきたり",
+    "group": "N1",
+    "prompt": "しきたり",
+    "hint": "しきたり",
+    "answer": "전해 내려오는 관습"
+  },
+  {
+    "id": "jlpt-enrichment-解約",
+    "group": "N1",
+    "prompt": "解約",
+    "hint": "かいやく",
+    "answer": "계약을 해지함"
+  },
+  {
+    "id": "jlpt-enrichment-特産",
+    "group": "N1",
+    "prompt": "特産",
+    "hint": "とくさん",
+    "answer": "특산, 특정 지역의 생산품"
+  },
+  {
+    "id": "jlpt-enrichment-問い詰める",
+    "group": "N1",
+    "prompt": "問い詰める",
+    "hint": "といつめる",
+    "answer": "집요하게 캐묻다"
+  },
+  {
+    "id": "jlpt-enrichment-手厚い",
+    "group": "N1",
+    "prompt": "手厚い",
+    "hint": "てあつい",
+    "answer": "대접이나 지원이 정성스럽고 후하다"
+  },
+  {
+    "id": "jlpt-enrichment-境遇",
+    "group": "N1",
+    "prompt": "境遇",
+    "hint": "きょうぐう",
+    "answer": "처지, 환경"
+  },
+  {
+    "id": "jlpt-enrichment-頑迷",
+    "group": "N1",
+    "prompt": "頑迷",
+    "hint": "がんめい",
+    "answer": "고집이 세고 융통성이 없음"
+  },
+  {
+    "id": "jlpt-enrichment-誤謬",
+    "group": "N1",
+    "prompt": "誤謬",
+    "hint": "ごびゅう",
+    "answer": "그릇된 판단, 오류"
+  },
+  {
+    "id": "jlpt-enrichment-昇華",
+    "group": "N1",
+    "prompt": "昇華",
+    "hint": "しょうか",
+    "answer": "더 높은 형태로 발전시킴, 승화"
+  },
+  {
+    "id": "jlpt-enrichment-ぬか喜び",
+    "group": "N1",
+    "prompt": "ぬか喜び",
+    "hint": "ぬかよろこび",
+    "answer": "결국 헛되이 끝나는 기쁨"
+  },
+  {
+    "id": "jlpt-enrichment-中傷",
+    "group": "N1",
+    "prompt": "中傷",
+    "hint": "ちゅうしょう",
+    "answer": "중상, 비방"
+  },
+  {
+    "id": "jlpt-enrichment-熟練工",
+    "group": "N1",
+    "prompt": "熟練工",
+    "hint": "じゅくれんこう",
+    "answer": "숙련공"
+  },
+  {
+    "id": "jlpt-enrichment-介入",
+    "group": "N1",
+    "prompt": "介入",
+    "hint": "かいにゅう",
+    "answer": "개입"
+  },
+  {
+    "id": "jlpt-enrichment-敬遠",
+    "group": "N1",
+    "prompt": "敬遠",
+    "hint": "けいえん",
+    "answer": "꺼려서 멀리함"
+  },
+  {
+    "id": "jlpt-enrichment-枠組み",
+    "group": "N1",
+    "prompt": "枠組み",
+    "hint": "わくぐみ",
+    "answer": "틀, 구조"
+  },
+  {
+    "id": "jlpt-enrichment-経営資源",
+    "group": "N1",
+    "prompt": "経営資源",
+    "hint": "けいえいしげん",
+    "answer": "인력·자금·설비 등 경영 자원"
+  },
+  {
+    "id": "jlpt-enrichment-万人受け",
+    "group": "N1",
+    "prompt": "万人受け",
+    "hint": "ばんにんうけ",
+    "answer": "누구에게나 폭넓게 받아들여짐"
+  },
+  {
+    "id": "jlpt-enrichment-試行錯誤",
+    "group": "N1",
+    "prompt": "試行錯誤",
+    "hint": "しこうさくご",
+    "answer": "시행착오"
+  },
+  {
+    "id": "jlpt-enrichment-耐性",
+    "group": "N1",
+    "prompt": "耐性",
+    "hint": "たいせい",
+    "answer": "어떤 영향에 견디는 성질"
+  },
+  {
+    "id": "jlpt-enrichment-固執",
+    "group": "N1",
+    "prompt": "固執",
+    "hint": "こしつ",
+    "answer": "견해나 방식을 고집함"
+  },
+  {
+    "id": "jlpt-enrichment-匿名",
+    "group": "N1",
+    "prompt": "匿名",
+    "hint": "とくめい",
+    "answer": "익명"
+  },
+  {
+    "id": "jlpt-enrichment-臨場感",
+    "group": "N1",
+    "prompt": "臨場感",
+    "hint": "りんじょうかん",
+    "answer": "현장에 있는 듯한 느낌"
+  },
+  {
+    "id": "jlpt-enrichment-題材",
+    "group": "N2",
+    "prompt": "題材",
+    "hint": "だいざい",
+    "answer": "소재, 제재"
+  },
+  {
+    "id": "jlpt-enrichment-特定",
+    "group": "N2",
+    "prompt": "特定",
+    "hint": "とくてい",
+    "answer": "특정함"
+  },
+  {
+    "id": "jlpt-enrichment-かさかさ",
+    "group": "N2",
+    "prompt": "かさかさ",
+    "hint": "かさかさ",
+    "answer": "피부 등이 건조하고 거친 모양"
+  },
+  {
+    "id": "jlpt-enrichment-盛り上がる",
+    "group": "N2",
+    "prompt": "盛り上がる",
+    "hint": "もりあがる",
+    "answer": "분위기가 달아오르다"
+  },
+  {
+    "id": "jlpt-enrichment-掛け湯",
+    "group": "N2",
+    "prompt": "掛け湯",
+    "hint": "かけゆ",
+    "answer": "입욕 전에 몸에 온천수 등을 끼얹는 일"
+  },
+  {
+    "id": "jlpt-enrichment-引き換え",
+    "group": "N2",
+    "prompt": "引き換え",
+    "hint": "ひきかえ",
+    "answer": "맞바꿈, 교환"
+  },
+  {
+    "id": "jlpt-enrichment-飼育",
+    "group": "N2",
+    "prompt": "飼育",
+    "hint": "しいく",
+    "answer": "동물을 기름"
+  },
+  {
+    "id": "jlpt-enrichment-可燃",
+    "group": "N2",
+    "prompt": "可燃",
+    "hint": "かねん",
+    "answer": "탈 수 있음, 가연성"
+  },
+  {
+    "id": "jlpt-enrichment-回収",
+    "group": "N2",
+    "prompt": "回収",
+    "hint": "かいしゅう",
+    "answer": "회수, 수거"
+  },
+  {
+    "id": "jlpt-enrichment-不調",
+    "group": "N2",
+    "prompt": "不調",
+    "hint": "ふちょう",
+    "answer": "컨디션이나 성과가 좋지 않음"
+  },
+  {
+    "id": "jlpt-enrichment-気分転換",
+    "group": "N2",
+    "prompt": "気分転換",
+    "hint": "きぶんてんかん",
+    "answer": "기분 전환"
+  },
+  {
+    "id": "jlpt-enrichment-目算",
+    "group": "N2",
+    "prompt": "目算",
+    "hint": "もくさん",
+    "answer": "미리 세운 어림셈, 전망"
+  },
+  {
+    "id": "jlpt-enrichment-弁える",
+    "group": "N2",
+    "prompt": "弁える",
+    "hint": "わきまえる",
+    "answer": "분별하다, 사정이나 도리를 알다"
+  },
+  {
+    "id": "jlpt-enrichment-自覚",
+    "group": "N2",
+    "prompt": "自覚",
+    "hint": "じかく",
+    "answer": "자각, 스스로 알아차림"
+  },
+  {
+    "id": "jlpt-enrichment-裏付ける",
+    "group": "N2",
+    "prompt": "裏付ける",
+    "hint": "うらづける",
+    "answer": "근거나 증거로 뒷받침하다"
+  },
+  {
+    "id": "jlpt-enrichment-返却",
+    "group": "N2",
+    "prompt": "返却",
+    "hint": "へんきゃく",
+    "answer": "반환, 반납"
+  },
+  {
+    "id": "jlpt-enrichment-翌日",
+    "group": "N2",
+    "prompt": "翌日",
+    "hint": "よくじつ",
+    "answer": "다음 날"
+  },
+  {
+    "id": "jlpt-enrichment-割引",
+    "group": "N2",
+    "prompt": "割引",
+    "hint": "わりびき",
+    "answer": "할인"
+  },
+  {
+    "id": "jlpt-enrichment-手数料",
+    "group": "N2",
+    "prompt": "手数料",
+    "hint": "てすうりょう",
+    "answer": "수수료"
+  },
+  {
+    "id": "jlpt-enrichment-着替える",
+    "group": "N2",
+    "prompt": "着替える",
+    "hint": "きがえる",
+    "answer": "옷을 갈아입다"
+  }
+]
