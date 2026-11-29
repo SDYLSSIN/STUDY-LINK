@@ -9,7 +9,7 @@ const guides = [
 if (process.argv.includes("--paths")) {
   console.log(guides.join("\n"));
 } else {
-  const host = "https://d3ohnwj8w5a11y.cloudfront.net";
+  const host = new URL(process.env.STUDY_LINK_SITE_URL || "https://d3ohnwj8w5a11y.cloudfront.net").origin;
   const sitemap = readFileSync("out/sitemap.xml", "utf8");
   const robots = readFileSync("out/robots.txt", "utf8");
   assert.ok(robots.includes(`Sitemap: ${host}/sitemap.xml`));

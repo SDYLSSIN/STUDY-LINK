@@ -17,6 +17,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      STUDY_LINK_SITE_URL: ${{ vars.STUDY_LINK_SITE_URL || 'https://studywithlink.com' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

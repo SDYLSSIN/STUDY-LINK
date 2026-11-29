@@ -94,7 +94,9 @@ function progressCookie(subject: Subject, mode: Mode, scope?: string) {
   return scope === undefined ? prefix : `${prefix}_${encodeURIComponent(scope)}`;
 }
 
-export function StudyPage({ japaneseEdition = false, children }: { japaneseEdition?: boolean; children?: ReactNode }) {
+export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
+  japaneseEdition?: boolean; editionUrls: { ko: string; ja: string }; children?: ReactNode;
+}) {
   const groupId = useId();
   const copy = interfaceCopy[japaneseEdition ? "ja" : "ko"];
   const bookmarkCookie = japaneseEdition ? "study_link_bookmark_ja" : "study_link_bookmark";
@@ -320,7 +322,8 @@ export function StudyPage({ japaneseEdition = false, children }: { japaneseEditi
       <a className="brand" href="./"><span>SL</span> STUDY-LINK</a>
         <select className="language-select" aria-label={japaneseEdition ? "表示言語" : "표시 언어"}
           value={japaneseEdition ? "ja" : "ko"} onChange={event => {
-            const explicitIndex = location.hostname === "d3ohnwj8w5a11y.cloudfront.net";
+            const explicitIndex = location.origin === new URL(editionUrls.ja).origin ||
+              location.hostname === "d3ohnwj8w5a11y.cloudfront.net";
             location.assign(event.target.value === "ja" ? (explicitIndex ? "ja/index.html" : "ja/") : "../");
           }}>
           <option value="ko" lang="ko">한국어</option>
@@ -470,7 +473,7 @@ export function StudyPage({ japaneseEdition = false, children }: { japaneseEditi
       {children}
       <footer className="footer"><div><strong>STUDY-LINK</strong><p>{copy.footer}</p>
         <a href={`${dataPath}${japaneseEdition ? "korean-credits.txt" : "credits.txt"}`}>{copy.source}</a>{" · "}
-        <a href={japaneseEdition ? "https://d3ohnwj8w5a11y.cloudfront.net/" : "https://d3ohnwj8w5a11y.cloudfront.net/ja/index.html"}
+        <a href={japaneseEdition ? editionUrls.ko : editionUrls.ja}
           lang={japaneseEdition ? "ko" : "ja"}>{japaneseEdition ? "한국어판" : "日本語版"}</a></div>
         <div><a href="mailto:eodbs0324@gmail.com">{copy.partner}</a><p>{copy.donation}</p></div></footer>
     </main>

@@ -23,6 +23,7 @@ jobs:
       AWS_S3_BUCKET: ${{ vars.AWS_S3_BUCKET }}
       CLOUDFRONT_ID: ${{ vars.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
       GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+      STUDY_LINK_SITE_URL: ${{ vars.STUDY_LINK_SITE_URL || 'https://studywithlink.com' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

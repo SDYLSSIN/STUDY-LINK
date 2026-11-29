@@ -34,7 +34,7 @@
 
 ## Google Search Console 등록
 
-1. [Google Search Console](https://search.google.com/search-console)에서 **속성 추가 → URL 접두어**를 열고 `https://d3ohnwj8w5a11y.cloudfront.net/`을 입력합니다.
+1. [Google Search Console](https://search.google.com/search-console)에서 **속성 추가 → URL 접두어**를 열고 `https://studywithlink.com/`을 입력합니다.
 2. 인증 방법 **HTML 태그**의 `content` 값만 복사합니다. GitHub 저장소의 **Settings → Secrets and variables → Actions → Variables**에서 `GOOGLE_SITE_VERIFICATION`을 만들고 이 값을 저장합니다. AWS 워크플로를 다시 실행하면 한국어 홈의 HTML에 인증 태그가 생성됩니다.
 3. 배포 후 Search Console의 **확인**을 누릅니다. 속성 인증이 완료되면 **Sitemaps**에서 `sitemap.xml`을 제출합니다.
 4. **URL 검사**에서 홈과 주요 안내 페이지의 대표 URL을 검사한 뒤 원하는 페이지의 **색인 생성 요청**을 누르세요. 이후 페이지 색인 생성 보고서와 실적 보고서에서 확인할 수 있습니다.

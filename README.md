@@ -2,7 +2,7 @@
 
 브라우저에서 한국사·TOEIC·JLPT를 공부하고, 모의시험을 풀어 오답을 복습하는 무료 웹사이트입니다.
 
-- 웹사이트 <https://sdylssin.github.io/STUDY-LINK/>
+- 웹사이트 <https://studywithlink.com/>
 - [Windows 오버레이 앱](https://github.com/SDYLSSIN/LOL_STUDY/releases/latest)
 - [자료 출처와 라이선스](public/data/credits.txt)
 

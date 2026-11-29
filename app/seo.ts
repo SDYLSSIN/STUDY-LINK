@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { guides, type GuidePath } from "./learning-routes";
 
-export const site = "https://d3ohnwj8w5a11y.cloudfront.net";
+export const site = new URL(process.env.STUDY_LINK_SITE_URL || "https://d3ohnwj8w5a11y.cloudfront.net").origin;
 export const guideUrl = (path: GuidePath) => site + path + "/";
 export const urls = { ko: `${site}/`, ja: `${site}/ja/index.html` };
 export const editions = {
