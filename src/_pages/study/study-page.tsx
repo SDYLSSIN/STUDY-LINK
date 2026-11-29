@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { KanjiExplanation, type Kanji } from "./kanji";
 import { interfaceCopy } from "./interface-copy";
 
@@ -37,6 +37,9 @@ type Chapter = { Number: number; Title: string; Overview: string; Sections: { Ti
 type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji> };
 type Mode = "study" | "exam" | "questions" | "review" | "theory";
 type Question = { card: Card; choices: string[] };
+type PracticeExport = { schema: 1; attempt: string; durationSeconds: number; items: {
+  id: string; revision: string; selected: number; correct: boolean;
+}[] };
 type Attempt = { subject: Subject; correct: number; total: number; date: string; mode?: Mode };
 type Bookmark = { subject: Subject; mode: Mode; scope: string; cardId: string; chapterIndex: number; letter: string };
 type ReturnCard = Pick<Bookmark, "mode" | "scope" | "cardId" | "letter"> & {
@@ -161,6 +164,9 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   const [latest, setLatest] = useState<Attempt>();
   const [personalQuestions, setPersonalQuestions] = useState<Practice[]>([]);
   const [personalImportError, setPersonalImportError] = useState(false);
+  const practiceStarted = useRef<number | null>(null);
+  const [practiceFinished, setPracticeFinished] = useState<{ attempt: string; durationSeconds: number } | null>(null);
+  const [practiceExportError, setPracticeExportError] = useState(false);
   const [cardMarks, setCardMarks] = useState<CardMarks>({});
   const [cardView, setCardView] = useState<CardMark | "all">("all");
   const [hideMastered, setHideMastered] = useState(false);
@@ -284,6 +290,9 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   }
 
   function reset() {
+    practiceStarted.current = null;
+    setPracticeFinished(null);
+    setPracticeExportError(false);
     setIndex(0); setCardId(""); setLetter(""); setRevealed(false); setExam([]); setAnswers({}); setSubmitted(false);
   }
 
@@ -324,10 +333,41 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
     });
     const nextWrong = { ...wrong, [subject]: [...ids] };
     const result = { subject, correct, total: exam.length, date: new Date().toISOString(), mode };
+    if (subject === "jlpt" && mode === "questions" && practiceStarted.current !== null && typeof crypto.randomUUID === "function") {
+      setPracticeFinished({ attempt: crypto.randomUUID(),
+        durationSeconds: Math.round((performance.now() - practiceStarted.current) / 1000) });
+    }
     setWrong(nextWrong); setLatest(result); setSubmitted(true);
     writeSaved("study-link:wrong", nextWrong);
     writeSaved(latestKey, result);
     window.scrollTo({ top: 0 });
+  }
+
+  async function downloadPracticeResult() {
+    if (!practiceFinished) return;
+    const finished = practiceFinished;
+    setPracticeExportError(false);
+    try {
+      const items = await Promise.all(exam.map(async ({ card }, item) => {
+        const question = card as Practice;
+        const signature = JSON.stringify([card.group, card.kind ?? "", card.passage ?? "",
+          card.prompt, card.answer, question.choices]);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature));
+        const revision = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        const selected = question.choices.indexOf(answers[item]);
+        if (selected < 0) throw new Error("Invalid practice choice");
+        return { id: card.id, revision, selected, correct: answers[item] === card.answer };
+      }));
+      const result: PracticeExport = { schema: 1, ...finished, items };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "studylink-jlpt-practice.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch {
+      setPracticeExportError(true);
+    }
   }
 
   function kanjiNotes(card: Card) {
@@ -582,13 +622,21 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
                 const selected = subject === "jlpt" && examLength <= 20
                   ? selectJlptPractice(practiceCards, examLength)
                   : shuffle(fullAuthoredSet.length === examLength ? fullAuthoredSet : practiceCards).slice(0, examLength);
+                if (subject === "jlpt") practiceStarted.current = performance.now();
                 setExam(selected.map(card => ({ card, choices: shuffle(card.choices) })));
               }}>{copy.examStart}</button>
             {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">{copy.latest} {latest.correct} / {latest.total}</p>}
           </> : <>
             {submitted && <div className="answer"><h2>{copy.result} {correct} / {exam.length}</h2>
               {!personalExam && <><button className="secondary" onClick={() => chooseMode("review")}>{copy.review}</button>{" "}</>}
-              <button className="secondary" onClick={reset}>{copy.newExam}</button></div>}
+              <button className="secondary" onClick={reset}>{copy.newExam}</button>
+              {!personalExam && subject === "jlpt" && mode === "questions" && practiceFinished && <details>
+                <summary>문제 개선에 참여하기</summary>
+                <p>문항별 선택지와 정오답, 시험 전체 시간을 파일로 저장합니다. 이름과 계정 정보는 포함되지 않으며 사이트에서 자동으로 전송하지 않습니다.</p>
+                <button type="button" className="secondary" onClick={downloadPracticeResult}>응답 파일 다운로드</button>
+                {practiceExportError && <p role="alert">응답 파일을 저장하지 못했습니다. 다시 시도해 주세요.</p>}
+              </details>}
+            </div>}
             {exam.map(({ card: question, choices }, item) => <fieldset key={question.id}>
               <legend>{item + 1}. <span lang={japaneseEdition && !question.kind ? "ko" :
                 /^jlpt-n[1-5]-authored-/.test(question.id) ? "ja" : undefined}>{question.prompt}</span></legend>{question.hint && <p>{question.hint}</p>}
