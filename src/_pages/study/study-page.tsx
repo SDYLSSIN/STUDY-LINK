@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { KanjiExplanation, type Kanji } from "./kanji";
 import { interfaceCopy } from "./interface-copy";
+import { JlptExamArchive } from "./jlpt-exam-archive";
 
 const subjects = {
   history: { name: "한국사", mobileName: "한국사", caption: "시대별 이론과 문제", symbol: "史" },
@@ -439,9 +440,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
               <p>공식 출제 유형을 참고해 만든 한자 읽기·어휘 문맥·문법·독해 연습 문제입니다. 제출하면 한국어 해설을 볼 수 있습니다.</p>
               <p><a href={jlptSamples} target="_blank" rel="noreferrer">JLPT 공식 예제 ↗</a>{" · "}
                 <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p></>}
-              {subject === "jlpt" && (!scope || scope === "N5") &&
-                <p><a href="https://testjlpt.com/ko/jlpt-n5-test-202512-ko/" target="_blank" rel="noreferrer">
-                  TestJLPT의 2025년 12월 N5 시험 페이지 ↗</a></p>}
+              {subject === "jlpt" && <JlptExamArchive key={scope} scope={scope} />}
               {practiceFailed ? <p role="alert">{copy.questionError}</p> :
                 <p>{practice.length ? `${copy.selectedScope} ${practiceCards.length}${copy.unit}` : copy.questionLoad}</p>}
             </> : <p>{copy.examIntro}</p>}
