@@ -59,6 +59,7 @@ export function StudyPage() {
   const [scope, setScope] = useState("");
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [showAnswers, setShowAnswers] = useState(true);
   const [length, setLength] = useState(5);
   const [exam, setExam] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -69,6 +70,7 @@ export function StudyPage() {
   useEffect(() => {
     setWrong(readSaved("study-link:wrong", {}));
     setLatest(readSaved<Attempt | undefined>("study-link:latest", undefined));
+    setShowAnswers(readSaved<boolean>("study-link:show-answers", true) !== false);
   }, []);
 
   useEffect(() => {
@@ -141,6 +143,18 @@ export function StudyPage() {
       <section className="workspace" aria-label={subjects[subject].name}>
         <nav className="tabs" aria-label="학습 방식">{modes.filter(item => item.id !== "theory" || subject === "history").map(item =>
           <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>{item.label}</button>)}</nav>
+        <div className="answer-settings">
+          <button type="button" className="answer-toggle" role="switch" aria-checked={showAnswers} onClick={() => {
+            const next = !showAnswers;
+            setShowAnswers(next);
+            setRevealed(false);
+            writeSaved("study-link:show-answers", next);
+          }}>
+            <span className="switch-track" aria-hidden="true" />
+            <span>정답 자동 표시</span>
+          </button>
+          <small>모든 과목의 카드 학습과 오답 복습에 적용됩니다.</small>
+        </div>
         {mode !== "theory" && !exam.length && <div className="filter">
           <label htmlFor={groupId}>학습 범위</label>
           <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); }}>
@@ -150,7 +164,7 @@ export function StudyPage() {
         {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
           {(mode === "study" || mode === "review") && (card ? <>
             <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>{card.hint}</p>}
-              {revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}</div>
+              {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
             </article>{navigation(shownCards.length)}
           </> : <p>이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요.</p>)}
