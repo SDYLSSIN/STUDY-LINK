@@ -15,6 +15,21 @@ type Subject = keyof typeof subjects;
 type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string;
   pronunciation?: string; aliases?: string[]; kind?: string; passage?: string; hanja?: string };
 type Practice = Card & { choices: string[] };
+
+function readPersonalJlptQuestions(text: string): Practice[] {
+  const rows: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
+  if (!Array.isArray(rows) || rows.length < 1 || rows.length > 250) throw new Error("Invalid question count");
+  return rows.map((row, index) => {
+    if (!row || !/^N[1-5]$/.test(row.group) || typeof row.kind !== "string" ||
+      typeof row.prompt !== "string" || !row.prompt.trim() || typeof row.passage !== "string" ||
+      typeof row.detail !== "string" || typeof row.answer !== "string" ||
+      !Array.isArray(row.choices) || row.choices.length !== 4 ||
+      !row.choices.every((choice: unknown) => typeof choice === "string" && choice.trim()) ||
+      new Set(row.choices).size !== 4 || !row.choices.includes(row.answer)) throw new Error("Invalid question");
+    const { group, kind, prompt, passage, answer, choices, detail } = row;
+    return { id: `local-jlpt-${index + 1}`, group, kind, prompt, passage, answer, choices, detail };
+  });
+}
 type Chapter = { Number: number; Title: string; Overview: string; Sections: { Title: string; Text: string }[] };
 type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji> };
 type Mode = "study" | "exam" | "questions" | "review" | "theory";
@@ -125,6 +140,8 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   const [submitted, setSubmitted] = useState(false);
   const [wrong, setWrong] = useState<Record<string, string[]>>({});
   const [latest, setLatest] = useState<Attempt>();
+  const [personalQuestions, setPersonalQuestions] = useState<Practice[]>([]);
+  const [personalImportError, setPersonalImportError] = useState(false);
 
   useEffect(() => {
     setWrong(readSaved("study-link:wrong", {}));
@@ -195,6 +212,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   const chapter = deck?.chapters?.[chapterIndex];
   const letterNote = mode === "study" && letter ? deck?.kanji?.[letter] : undefined;
   const correct = exam.filter((question, item) => answers[item] === question.card.answer).length;
+  const personalExam = exam[0]?.card.id.startsWith("local-jlpt-");
   const isExam = mode === "exam" || mode === "questions";
   const inExamMenu = isExam || mode === "review";
   const questionCounts = [5, 10, 20].filter(count => count <= (mode === "questions" ? practiceCards.length : cards.length));
@@ -237,6 +255,11 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   }
 
   function submit() {
+    if (personalExam) {
+      setSubmitted(true);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const ids = new Set(wrong[subject] ?? []);
     exam.forEach(({ card }, item) => {
       if (answers[item] === card.answer) ids.delete(card.id);
@@ -441,6 +464,29 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
               <p><a href={jlptSamples} target="_blank" rel="noreferrer">JLPT 공식 예제 ↗</a>{" · "}
                 <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p></>}
               {subject === "jlpt" && <JlptExamArchive key={scope} scope={scope} />}
+              {subject === "jlpt" && <section className="guide-section">
+                <h3>내 JLPT 문제 풀기</h3>
+                <p>문제 파일을 선택하면 파일에 적힌 순서대로 풀 수 있습니다. 파일은 현재 탭에서만 읽습니다.</p>
+                <label htmlFor={`${groupId}-personal`}>개인용 JLPT 문제 파일</label>{" "}
+                <input id={`${groupId}-personal`} type="file" accept=".json,application/json" onChange={async event => {
+                  const input = event.currentTarget;
+                  const file = input.files?.[0];
+                  setPersonalQuestions([]);
+                  setPersonalImportError(false);
+                  if (!file) return;
+                  try {
+                    if (file.size > 2_000_000) throw new Error("File too large");
+                    const questions = readPersonalJlptQuestions(await file.text());
+                    if (input.files?.[0] === file) setPersonalQuestions(questions);
+                  } catch {
+                    if (input.files?.[0] === file) setPersonalImportError(true);
+                  }
+                }} />
+                {personalImportError && <p role="alert">문제 파일을 읽지 못했습니다. 개인용 JLPT JSON 파일을 선택해 주세요.</p>}
+                {personalQuestions.length > 0 && <p><button type="button" className="secondary"
+                  onClick={() => setExam(personalQuestions.map(card => ({ card, choices: card.choices })))}>
+                  개인 문제 {personalQuestions.length}개 풀기</button></p>}
+              </section>}
               {practiceFailed ? <p role="alert">{copy.questionError}</p> :
                 <p>{practice.length ? `${copy.selectedScope} ${practiceCards.length}${copy.unit}` : copy.questionLoad}</p>}
             </> : <p>{copy.examIntro}</p>}
@@ -454,7 +500,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
             {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">{copy.latest} {latest.correct} / {latest.total}</p>}
           </> : <>
             {submitted && <div className="answer"><h2>{copy.result} {correct} / {exam.length}</h2>
-              <button className="secondary" onClick={() => chooseMode("review")}>{copy.review}</button>{" "}
+              {!personalExam && <><button className="secondary" onClick={() => chooseMode("review")}>{copy.review}</button>{" "}</>}
               <button className="secondary" onClick={reset}>{copy.newExam}</button></div>}
             {exam.map(({ card: question, choices }, item) => <fieldset key={question.id}>
               <legend>{item + 1}. <span lang={japaneseEdition && !question.kind ? "ko" : undefined}>{question.prompt}</span></legend>{question.hint && <p>{question.hint}</p>}
@@ -462,7 +508,8 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
               {question.passage && <p lang={japaneseEdition ? "ko" : "ja"} className="passage">{question.passage}</p>}
               {choices.map(choice => <label className="choice" key={choice}>
                 <input type="radio" name={`question-${item}`} checked={answers[item] === choice} disabled={submitted}
-                  onChange={() => setAnswers({ ...answers, [item]: choice })} />{choice}
+                  onChange={() => setAnswers({ ...answers, [item]: choice })} />
+                <span lang={personalExam ? "ja" : undefined}>{choice}</span>
               </label>)}
               {submitted && <div className="answer"><strong>{answers[item] === question.answer ? copy.correct : copy.incorrect} · {question.answer}</strong>
                 {question.detail && <p>{question.detail}</p>}{kanjiNotes(question)}{koreanHanja(question)}</div>}
