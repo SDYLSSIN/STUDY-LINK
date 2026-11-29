@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { guides, type GuidePath } from "./learning-routes";
 
 export const site = "https://d3ohnwj8w5a11y.cloudfront.net";
+export const guideUrl = (path: GuidePath) => site + path + "/";
 export const urls = { ko: `${site}/`, ja: `${site}/ja/index.html` };
 export const editions = {
   ko: {
@@ -13,12 +15,25 @@ export const editions = {
   },
 };
 
-export function editionMetadata(language: keyof typeof urls): Metadata {
-  const { title, description } = editions[language];
+function metadata(title: string, description: string, url: string, language: keyof typeof urls): Metadata {
+  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
   return {
     title, description,
-    alternates: { canonical: urls[language] },
-    openGraph: { title, description, url: urls[language], siteName: "STUDY-LINK",
+    alternates: { canonical: url },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1 } },
+    ...(url === urls.ko && google ? { verification: { google } } : {}),
+    openGraph: { title, description, url, siteName: "STUDY-LINK",
       type: "website", locale: language === "ko" ? "ko_KR" : "ja_JP" },
+    twitter: { card: "summary", title, description },
   };
+}
+
+export function editionMetadata(language: keyof typeof urls): Metadata {
+  const { title, description } = editions[language];
+  return metadata(title, description, urls[language], language);
+}
+
+export function guideMetadata(path: GuidePath): Metadata {
+  const { title, intro } = guides[path];
+  return metadata(`${title} | STUDY-LINK`, intro, guideUrl(path), "ko");
 }

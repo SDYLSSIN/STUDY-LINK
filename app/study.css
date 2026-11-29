@@ -78,4 +78,19 @@ legend { max-width:100%; overflow-wrap:anywhere; font-weight:750; }
   .card h2, .card h2 + p { margin-block:4px 7px; }
 }
 .language-select { min-height: 40px; }
+.guide-page { padding-block: 1.5rem 3rem; }
+.guide-page h1 { line-height: 1.25; text-wrap: balance; }
+.guide-intro { font-size: 1.1rem; max-width: 65ch; line-height: 1.65; }
+.guide-section { margin-block: 1.5rem; }
+.guide-section p { line-height: 1.65; max-width: 75ch; }
+.guide-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem 1rem; padding: 0; list-style: none; }
+.guide-links a, .guide-action { display: inline-flex; align-items: center; min-height: 44px; }
+.guide-action { padding-inline: .85rem; border: 1px solid var(--accent); border-radius: .5rem; font-weight: 650; }
+.guide-examples > div { border-top: 1px solid var(--line); padding-block: .65rem; overflow-wrap: anywhere; }
+.guide-examples dt { font-weight: 700; }
+.guide-examples dt small { margin-inline-start: .5rem; font-weight: 400; }
+.guide-examples dd { margin: .3rem 0 0; }
+.guide-figure { max-width: 48rem; margin: 1.5rem 0; }
+.guide-figure img { display: block; max-width: 100%; height: auto; border-radius: .5rem; }
+.guide-figure figcaption { margin-top: .5rem; color: var(--muted); }
 .edition-heading { font-size: clamp(1.4rem, 3vw, 2rem); margin: 1.25rem 0 0.75rem; }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { KanjiExplanation, type Kanji } from "./kanji";
 import { interfaceCopy } from "./interface-copy";
 
@@ -94,7 +94,7 @@ function progressCookie(subject: Subject, mode: Mode, scope?: string) {
   return scope === undefined ? prefix : `${prefix}_${encodeURIComponent(scope)}`;
 }
 
-export function StudyPage({ japaneseEdition = false }: { japaneseEdition?: boolean }) {
+export function StudyPage({ japaneseEdition = false, children }: { japaneseEdition?: boolean; children?: ReactNode }) {
   const groupId = useId();
   const copy = interfaceCopy[japaneseEdition ? "ja" : "ko"];
   const bookmarkCookie = japaneseEdition ? "study_link_bookmark_ja" : "study_link_bookmark";
@@ -128,7 +128,17 @@ export function StudyPage({ japaneseEdition = false }: { japaneseEdition?: boole
     setLatest(readSaved<Attempt | undefined>(latestKey, undefined));
     setShowAnswers(readSaved<boolean>("study-link:show-answers", true) !== false);
     const saved = readBookmark(bookmarkCookie);
-    if (saved && (saved.subject === "korean") === japaneseEdition) {
+    const params = new URLSearchParams(location.search);
+    const requested = params.get("study");
+    if (!japaneseEdition && (requested === "history" || requested === "toeic" || requested === "jlpt")) {
+      const requestedScope = params.get("scope") ?? "";
+      const scoped = (requested === "history" && ["고려", "조선"].includes(requestedScope)) ||
+        (requested === "jlpt" && isJlptLevel(requestedScope));
+      const targetScope = scoped ? requestedScope : "";
+      const progress = readBookmark(progressCookie(requested, "study", targetScope));
+      setSubject(requested); setScope(targetScope); setCardId(progress?.cardId ?? "");
+      history.replaceState(history.state, "", location.pathname + location.hash);
+    } else if (saved && (saved.subject === "korean") === japaneseEdition) {
       setSubject(saved.subject); setMode(saved.mode); setScope(saved.scope);
       setCardId(saved.cardId); setIndex(saved.chapterIndex); setLetter(saved.letter);
     }
@@ -457,6 +467,7 @@ export function StudyPage({ japaneseEdition = false }: { japaneseEdition?: boole
           </>)}
         </>}
       </section>
+      {children}
       <footer className="footer"><div><strong>STUDY-LINK</strong><p>{copy.footer}</p>
         <a href={`${dataPath}${japaneseEdition ? "korean-credits.txt" : "credits.txt"}`}>{copy.source}</a>{" · "}
         <a href={japaneseEdition ? "https://d3ohnwj8w5a11y.cloudfront.net/" : "https://d3ohnwj8w5a11y.cloudfront.net/ja/index.html"}

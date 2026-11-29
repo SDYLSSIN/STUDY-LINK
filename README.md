@@ -16,6 +16,8 @@ npm.cmd run build
 
 개발 주소는 http://localhost:3000 입니다. 프로덕션 정적 파일은 `out/`에 생성합니다.
 
+AWS 배포와 Google·Bing 사이트맵 등록 절차는 [검색 최적화 및 배포 문서](SEO.md)에 정리했습니다.
+
 상단의 언어 선택에서 **日本語**를 고르면 일본어로 한국어를 학습할 수 있습니다. 마지막으로 본 카드는 과목과 범위별로 브라우저 쿠키에 저장됩니다. 일본어판 자료는 `public/data/korean.json`과 `public/data/korean-questions.json`에 있습니다.
 
 학습 자료는 `public/data/`에 들어 있습니다. LOL.HISTORY 작업 폴더에서 최신 자료를 가져오려면 웹 프로젝트의 루트에서 `node scripts/import-study-data.mjs <LOL.HISTORY/Data 경로>`를 실행합니다. 모의시험은 기존 학습 카드에서 연습 문제를 구성합니다. 오답과 최근 시험 점수는 브라우저에 저장됩니다.

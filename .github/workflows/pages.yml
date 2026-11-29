@@ -30,6 +30,7 @@ jobs:
       - run: npm run build
         env:
           STUDY_LINK_BASE_PATH: /STUDY-LINK
+      - run: node scripts/check-seo.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
