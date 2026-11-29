@@ -4,9 +4,9 @@ import { useEffect, useId, useState } from "react";
 import { KanjiExplanation, type Kanji } from "./kanji";
 
 const subjects = {
-  history: { name: "한국사", caption: "시대별 이론과 문제", symbol: "史" },
-  toeic: { name: "영어 TOEIC", caption: "업무 상황별 핵심 어휘", symbol: "Aa" },
-  jlpt: { name: "일본어 JLPT", caption: "N5부터 N1까지 어휘", symbol: "あ" },
+  history: { name: "한국사", mobileName: "한국사", caption: "시대별 이론과 문제", symbol: "史" },
+  toeic: { name: "영어 TOEIC", mobileName: "영어", caption: "업무 상황별 핵심 어휘", symbol: "Aa" },
+  jlpt: { name: "일본어 JLPT", mobileName: "일본어", caption: "N5부터 N1까지 어휘", symbol: "あ" },
 };
 type Subject = keyof typeof subjects;
 type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string;
@@ -164,8 +164,10 @@ export function StudyPage() {
     <main className="shell">
       <div className="intro"><h1>학습과 모의시험</h1><p>과목을 골라 공부하고, 시험에서 틀린 문제를 다시 풀어 보세요.</p></div>
       <div className="subjects" aria-label="학습 과목">{(Object.keys(subjects) as Subject[]).map(key =>
-        <button key={key} className="subject" aria-pressed={subject === key} onClick={() => chooseSubject(key)}>
-          <span className="symbol" aria-hidden="true">{subjects[key].symbol}</span><span><strong>{subjects[key].name}</strong><small>{subjects[key].caption}</small></span>
+        <button key={key} className="subject" aria-label={subjects[key].name} aria-pressed={subject === key} onClick={() => chooseSubject(key)}>
+          <span className="symbol" aria-hidden="true">{subjects[key].symbol}</span>
+          <span className="subject-detail"><strong>{subjects[key].name}</strong><small>{subjects[key].caption}</small></span>
+          <strong className="subject-compact">{subjects[key].mobileName}</strong>
         </button>)}</div>
       <section className="workspace" aria-label={subjects[subject].name}>
         <nav className="tabs" aria-label="학습 방식">{modes
