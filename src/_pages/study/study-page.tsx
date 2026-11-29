@@ -241,7 +241,18 @@ export function StudyPage() {
     }
     return <div className="controls">
       <button className="secondary" disabled={current === 0} onClick={() => move(current - 1)}>이전</button>
-      <span>{current + 1} / {total.toLocaleString()}</span>
+      <div className="page-number">
+        <input key={`${current}-${total}`} type="text" inputMode="numeric" enterKeyHint="go" aria-label="현재 페이지"
+          defaultValue={current + 1}
+          onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur(); }}
+          onBlur={event => {
+            const entered = event.currentTarget.value.normalize("NFKC").trim();
+            const page = /^\d+$/u.test(entered) ? Math.max(1, Math.min(total, Number(entered))) : current + 1;
+            event.currentTarget.value = String(page);
+            if (page !== current + 1) move(page - 1);
+          }} />
+        <span>/ {total.toLocaleString()}</span>
+      </div>
       <button className="secondary" disabled={current + 1 >= total} onClick={() => move(current + 1)}>다음</button>
     </div>;
   }
@@ -284,8 +295,9 @@ export function StudyPage() {
           </button>
           <small>모든 과목의 카드 학습과 오답 복습에 적용됩니다.</small>
         </div>}
-        {mode !== "theory" && !exam.length && <div className="filter">
-          <label htmlFor={groupId}>학습 범위</label>
+        {mode !== "theory" && !exam.length && <div className={mode === "study" ? "study-filters" : "filter"}>
+          <div className="scope-field">
+          <label htmlFor={groupId}>{mode === "study" ? "범위" : "학습 범위"}</label>
           <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); setReturnCards([]); }}>
             <option value="">전체</option>
             {subject === "jlpt" ? <>
@@ -295,14 +307,16 @@ export function StudyPage() {
               <optgroup label="JLPT 급수">{groups.filter(isJlptLevel).map(group => <option key={group}>{group}</option>)}</optgroup>
             </> : groups.map(group => <option key={group}>{group}</option>)}
           </select>
-        </div>}
-        {mode === "study" && deck && <div className="card-search" role="search">
-          <label htmlFor={`${groupId}-search`}>카드 검색</label>
+          </div>
+        {mode === "study" && <div className="card-search" role="search">
+          <label htmlFor={`${groupId}-search`}>검색</label>
           <input type="search" id={`${groupId}-search`} value={search} placeholder="단어, 한국어 뜻, 한글 발음"
             onChange={event => { setSearch(event.target.value); setCardId(""); setLetter(""); setReturnCards([]); setRevealed(false); }} />
-          {searchTerms.length > 0 && <span role="status">검색 결과 {matchingCards.length.toLocaleString()}개</span>}
+        </div>}
         </div>}
         {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
+          {!letterNote && (mode === "study" || mode === "review") && card && navigation(shownCards.length)}
+          {mode === "study" && searchTerms.length > 0 && <p className="search-count" role="status">검색 결과 {matchingCards.length.toLocaleString()}개</p>}
           {mode === "study" && (returnCards.length > 0 || letterNote) && <div className="related-navigation">
             <button type="button" className="secondary" onClick={() => backToCard()}>
               {returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>
@@ -328,7 +342,7 @@ export function StudyPage() {
               {card.passage && <p lang="ja" className="passage">{card.passage}</p>}
               {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
-            </article>{navigation(shownCards.length)}
+            </article>
           </> : <p>{mode === "review" ? "이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요."
             : "선택한 범위에 검색 결과가 없습니다. 검색어나 학습 범위를 바꿔 보세요."}</p>)}
           {mode === "theory" && chapter && <>

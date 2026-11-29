@@ -49,6 +49,8 @@ await writeFile(resolve(target, "credits.txt"), [
   "TOEIC 편집 및 자료 출처: ./toeic-attribution.txt",
   "JLPT 및 한자 자료 출처와 라이선스: ./jlpt-attribution.txt",
   "일상·연인·여행 회화는 STUDY-LINK에서 예문과 한국어 설명을 작성했습니다.",
+  "회화 주제 참고: 일본국제교류기금 이로도리 https://www.irodori.jpf.go.jp/en/starter/pdf.html",
+  "약속과 외출 회화 주제 참고: 일본국제교류기금 마루고토 https://marugoto.jpf.go.jp/en/teacher/qateaching/",
   "한자 훈음과 보이는 글자 구성은 STUDY-LINK에서 직접 편집했습니다.",
   "추가 한국식 훈음과 일본 글자 구성 자료: ./kanji-reference-license.txt",
   "金 훈음 참고: https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=37203",
