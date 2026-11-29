@@ -17,6 +17,12 @@ type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji>
 type Mode = "study" | "exam" | "questions" | "review" | "theory";
 type Question = { card: Card; choices: string[] };
 type Attempt = { subject: Subject; correct: number; total: number; date: string; mode?: Mode };
+type Bookmark = { subject: Subject; mode: Mode; scope: string; cardId: string; chapterIndex: number; letter: string };
+type ReturnCard = Pick<Bookmark, "mode" | "scope" | "cardId" | "letter"> & {
+  search: string; exam: Question[]; answers: Record<number, string>; submitted: boolean; revealed: boolean;
+};
+const bookmarkCookie = "study_link_bookmark";
+const allowedModes: Mode[] = ["study", "theory", "exam", "questions", "review"];
 const download = "https://github.com/SDYLSSIN/LOL_STUDY/releases/latest";
 const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
 const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
@@ -55,6 +61,24 @@ function writeSaved(key: string, value: unknown) {
   catch { /* 브라우저에서 저장을 차단해도 현재 학습은 계속됩니다. */ }
 }
 
+function readBookmark(): Bookmark | undefined {
+  try {
+    const saved = document.cookie.split("; ").find(cookie => cookie.startsWith(bookmarkCookie + "="));
+    if (!saved) return;
+    const value: Bookmark = JSON.parse(decodeURIComponent(saved.slice(bookmarkCookie.length + 1)));
+    if (!Object.hasOwn(subjects, value.subject) || !allowedModes.includes(value.mode)) return;
+    return {
+      ...value,
+      mode: (value.mode === "theory" && value.subject !== "history") ||
+        (value.mode === "questions" && value.subject !== "jlpt") ? "study" : value.mode,
+      scope: typeof value.scope === "string" ? value.scope.slice(0, 80) : "",
+      cardId: typeof value.cardId === "string" ? value.cardId.slice(0, 80) : "",
+      chapterIndex: Number.isInteger(value.chapterIndex) ? Math.max(0, value.chapterIndex) : 0,
+      letter: value.subject === "jlpt" && value.mode === "study" && /^\p{Script=Han}$/u.test(value.letter) ? value.letter : "",
+    };
+  } catch { return; }
+}
+
 export function StudyPage() {
   const groupId = useId();
   const [subject, setSubject] = useState<Subject>("history");
@@ -66,6 +90,10 @@ export function StudyPage() {
   const [scope, setScope] = useState("");
   const [search, setSearch] = useState("");
   const [index, setIndex] = useState(0);
+  const [cardId, setCardId] = useState("");
+  const [letter, setLetter] = useState("");
+  const [returnCards, setReturnCards] = useState<ReturnCard[]>([]);
+  const [bookmarkReady, setBookmarkReady] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [showAnswers, setShowAnswers] = useState(true);
   const [length, setLength] = useState(5);
@@ -79,9 +107,16 @@ export function StudyPage() {
     setWrong(readSaved("study-link:wrong", {}));
     setLatest(readSaved<Attempt | undefined>("study-link:latest", undefined));
     setShowAnswers(readSaved<boolean>("study-link:show-answers", true) !== false);
+    const saved = readBookmark();
+    if (saved) {
+      setSubject(saved.subject); setMode(saved.mode); setScope(saved.scope);
+      setCardId(saved.cardId); setIndex(saved.chapterIndex); setLetter(saved.letter);
+    }
+    setBookmarkReady(true);
   }, []);
 
   useEffect(() => {
+    if (!bookmarkReady) return;
     const controller = new AbortController();
     async function load<T>(file: string): Promise<T> {
       const response = await fetch(new URL(`data/${file}.json`, document.baseURI), { signal: controller.signal });
@@ -93,13 +128,14 @@ export function StudyPage() {
       ? Promise.all([cards, load<Record<string, Kanji>>("kanji-reference").catch(() => ({}))])
         .then(([data, kanji]) => ({ ...data, kanji }))
       : cards;
-    completeDeck.then(setDeck).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    completeDeck.then(data => { if (!controller.signal.aborted) setDeck(data); })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     if (subject === "jlpt") {
-      load<Practice[]>("jlpt-questions").then(setPractice)
+      load<Practice[]>("jlpt-questions").then(data => { if (!controller.signal.aborted) setPractice(data); })
         .catch(() => { if (!controller.signal.aborted) setPracticeFailed(true); });
     }
     return () => controller.abort();
-  }, [subject]);
+  }, [subject, bookmarkReady]);
 
   const allCards = deck?.cards ?? [];
   const groups = Array.from(new Set(allCards.map(card => card.group)));
@@ -113,27 +149,39 @@ export function StudyPage() {
   }) : cards;
   const practiceCards = subject === "jlpt" ? practice.filter(card => !scope || card.group === scope) : [];
   const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : matchingCards;
-  const card = shownCards[index];
-  const chapter = deck?.chapters?.[index];
+  const cardIndex = Math.max(0, shownCards.findIndex(item => item.id === cardId));
+  const card = shownCards[cardIndex];
+  const chapterIndex = index < (deck?.chapters?.length ?? 0) ? index : 0;
+  const chapter = deck?.chapters?.[chapterIndex];
+  const letterNote = mode === "study" && letter ? deck?.kanji?.[letter] : undefined;
   const correct = exam.filter((question, item) => answers[item] === question.card.answer).length;
   const isExam = mode === "exam" || mode === "questions";
   const inExamMenu = isExam || mode === "review";
   const questionCounts = mode === "questions" ? [5, 10, 20].filter(count => count <= practiceCards.length) : [5, 10, 20];
   const examLength = questionCounts.includes(length) ? length : (questionCounts[0] ?? 0);
+  const savedCardId = cardId || ((mode === "study" || mode === "review") && !letter ? card?.id ?? "" : "");
+
+  useEffect(() => {
+    if (!bookmarkReady) return;
+    const bookmark: Bookmark = { subject, mode, scope, cardId: savedCardId, chapterIndex: index, letter };
+    try {
+      document.cookie = `${bookmarkCookie}=${encodeURIComponent(JSON.stringify(bookmark))}; Max-Age=31536000; Path=${location.pathname}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    } catch { /* 쿠키가 차단되어도 현재 화면은 계속 사용할 수 있습니다. */ }
+  }, [bookmarkReady, subject, mode, scope, savedCardId, index, letter]);
 
   function reset() {
-    setIndex(0); setRevealed(false); setExam([]); setAnswers({}); setSubmitted(false);
+    setIndex(0); setCardId(""); setLetter(""); setRevealed(false); setExam([]); setAnswers({}); setSubmitted(false);
   }
 
   function chooseSubject(value: Subject) {
     if (subject === value) return;
-    reset(); setScope(""); setSearch(""); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
+    reset(); setScope(""); setSearch(""); setReturnCards([]); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
     setMode("study"); setSubject(value);
   }
 
   function chooseMode(value: Mode) {
     if (value === mode) return;
-    reset(); setMode(value);
+    reset(); setReturnCards([]); setMode(value);
   }
 
   function submit() {
@@ -152,14 +200,40 @@ export function StudyPage() {
 
   function kanjiNotes(card: Card) {
     return subject === "jlpt" && !card.kind && deck?.kanji && <KanjiExplanation key={card.id}
-      word={card.prompt} notes={deck.kanji} />;
+      word={card.prompt} notes={deck.kanji} openCard={openRelatedCard} />;
+  }
+
+  function openRelatedCard(next: string) {
+    setReturnCards(previous => [...previous, { mode, scope, search, cardId: card?.id ?? cardId, letter,
+      exam, answers, submitted, revealed }]);
+    const match = allCards.find(item => item.prompt === next);
+    reset(); setMode("study"); setScope(""); setSearch(""); setRevealed(true);
+    if (match) setCardId(match.id);
+    else setLetter(next);
+  }
+
+  function backToCard() {
+    const previous = returnCards[returnCards.length - 1];
+    reset();
+    if (!previous) return;
+    setMode(previous.mode); setScope(previous.scope); setSearch(previous.search);
+    setCardId(previous.cardId); setLetter(previous.letter);
+    setExam(previous.exam); setAnswers(previous.answers); setSubmitted(previous.submitted); setRevealed(previous.revealed);
+    setReturnCards(returnCards.slice(0, -1));
   }
 
   function navigation(total: number) {
+    const isTheory = mode === "theory";
+    const current = isTheory ? chapterIndex : cardIndex;
+    function move(position: number) {
+      if (isTheory) setIndex(position);
+      else { setCardId(shownCards[position].id); setReturnCards([]); }
+      setRevealed(false);
+    }
     return <div className="controls">
-      <button className="secondary" disabled={index === 0} onClick={() => { setIndex(index - 1); setRevealed(false); }}>이전</button>
-      <span>{index + 1} / {total.toLocaleString()}</span>
-      <button className="secondary" disabled={index + 1 >= total} onClick={() => { setIndex(index + 1); setRevealed(false); }}>다음</button>
+      <button className="secondary" disabled={current === 0} onClick={() => move(current - 1)}>이전</button>
+      <span>{current + 1} / {total.toLocaleString()}</span>
+      <button className="secondary" disabled={current + 1 >= total} onClick={() => move(current + 1)}>다음</button>
     </div>;
   }
 
@@ -203,19 +277,26 @@ export function StudyPage() {
         </div>}
         {mode !== "theory" && !exam.length && <div className="filter">
           <label htmlFor={groupId}>학습 범위</label>
-          <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); }}>
+          <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); setReturnCards([]); }}>
             <option value="">전체</option>{groups.map(group => <option key={group}>{group}</option>)}
           </select>
         </div>}
         {mode === "study" && deck && <div className="card-search" role="search">
           <label htmlFor={`${groupId}-search`}>카드 검색</label>
           <input type="search" id={`${groupId}-search`} value={search} placeholder="단어, 한국어 뜻, 한글 발음"
-            onChange={event => { setSearch(event.target.value); setIndex(0); setRevealed(false); }} />
+            onChange={event => { setSearch(event.target.value); setCardId(""); setLetter(""); setReturnCards([]); setRevealed(false); }} />
           {searchTerms.length > 0 && <span role="status">검색 결과 {matchingCards.length.toLocaleString()}개</span>}
         </div>}
         {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
-          {(mode === "study" || mode === "review") && (card ? <>
-            <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>{card.hint}</p>}
+          {mode === "study" && (returnCards.length > 0 || letterNote) && <button type="button" className="secondary" onClick={backToCard}>
+            {returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>}
+          {letterNote && deck.kanji && <article className="card"><small>연관 한자 카드</small><h2 lang="ja">{letter}</h2>
+            <div className="answer"><KanjiExplanation key={letter} word={letter} notes={deck.kanji} openCard={openRelatedCard} /></div>
+          </article>}
+          {!letterNote && (mode === "study" || mode === "review") && (card ? <>
+            <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>
+              <span lang={subject === "jlpt" ? "ja" : undefined}>{card.hint}</span>
+              {card.pronunciation && <span className="reading-note">{card.pronunciation}</span>}</p>}
               {card.passage && <p lang="ja" className="passage">{card.passage}</p>}
               {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
@@ -223,7 +304,7 @@ export function StudyPage() {
           </> : <p>{mode === "review" ? "이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요."
             : "선택한 범위에 검색 결과가 없습니다. 검색어나 학습 범위를 바꿔 보세요."}</p>)}
           {mode === "theory" && chapter && <>
-            <div className="filter"><label htmlFor={`${groupId}-chapter`}>찾아보기</label><select id={`${groupId}-chapter`} value={index}
+            <div className="filter"><label htmlFor={`${groupId}-chapter`}>찾아보기</label><select id={`${groupId}-chapter`} value={chapterIndex}
               onChange={event => setIndex(Number(event.target.value))}>{deck.chapters?.map((item, position) =>
                 <option key={item.Number} value={position}>{item.Number}장 {item.Title}</option>)}</select></div>
             <article className="card"><h2>{chapter.Number}장 {chapter.Title}</h2><p>{chapter.Overview}</p>

@@ -1,12 +1,18 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 
-const [, , hanjaPath, kanjiVGPath] = process.argv;
-if (!hanjaPath || !kanjiVGPath) throw new Error("Usage: node scripts/build-kanji-reference.mjs <hanja.txt> <kanjivg.xml.gz>");
+const [, , hanjaPath, kanjiVGPath, kanjidicPath = "../LOL.HISTORY/Data/jlpt-kanji.json"] = process.argv;
+if (!hanjaPath || !kanjiVGPath) throw new Error("Usage: node scripts/build-kanji-reference.mjs <hanja.txt> <kanjivg.xml.gz> [jlpt-kanji.json]");
 
 const hangul = await readFile(hanjaPath, "utf8");
 const xml = gunzipSync(await readFile(kanjiVGPath)).toString("utf8");
 const deck = JSON.parse(await readFile("public/data/jlpt.json", "utf8"));
+const readings = new Map(JSON.parse(await readFile(kanjidicPath, "utf8")).map(row => {
+  const entries = [row.onReading?.split(", ")[0], row.kunReading?.split(", ")[0]].filter(Boolean);
+  const kana = entries.map(reading => reading.replace(/[.-]/g, "").replace(/[ァ-ヶ]/g,
+    letter => String.fromCharCode(letter.charCodeAt(0) - 0x60)));
+  return [row.literal, [...new Set(kana)].join(" · ")];
+}));
 const curated = (await readFile(new URL("./kanji-huneum.tsv", import.meta.url), "utf8")).trim().split(/\r?\n/);
 const isHan = letter => /\p{Script=Han}/u.test(letter);
 const letters = new Set(deck.cards.flatMap(card => Array.from(card.prompt).filter(isHan)));
@@ -62,7 +68,7 @@ for (const letter of letters) {
   const composition = manual?.composition || (structure && (structure.partial ? "구성 일부 · " : "") +
     structure.parts.map(({ element, position }) => position ? position + " " + element : element).join(" · "));
   if (!huneum && !composition) continue;
-  notes[letter] = { huneum, composition, related: manual?.related ?? [] };
+  notes[letter] = { huneum, reading: readings.get(letter) || undefined, composition, related: manual?.related ?? [] };
 }
 for (const [letter, note] of Object.entries(notes)) {
   const parts = tags.get(letter)?.known;
@@ -84,6 +90,7 @@ await writeFile("public/data/kanji-reference-license.txt", [
   "Copyright © 2009–2026 Ulrich Apel. CC BY-SA 3.0.",
   "https://kanjivg.tagaini.net/ | https://creativecommons.org/licenses/by-sa/3.0/",
   "Only immediate identifiable components are extracted. Korean position labels and related-character links are added.",
+  "Japanese readings are selected from KANJIDIC2 and rendered in hiragana. See jlpt-attribution.txt for the source and license.",
   "",
 ].join("\n"));
 console.log(`${Object.keys(notes).length} characters; ${Object.values(notes).filter(note => note.huneum).length} Korean readings; ${Object.values(notes).filter(note => note.composition).length} compositions`);

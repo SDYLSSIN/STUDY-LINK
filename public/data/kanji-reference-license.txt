@@ -32,3 +32,4 @@ Japanese character components are adapted from KanjiVG r20260714.
 Copyright © 2009–2026 Ulrich Apel. CC BY-SA 3.0.
 https://kanjivg.tagaini.net/ | https://creativecommons.org/licenses/by-sa/3.0/
 Only immediate identifiable components are extracted. Korean position labels and related-character links are added.
+Japanese readings are selected from KANJIDIC2 and rendered in hiragana. See jlpt-attribution.txt for the source and license.
