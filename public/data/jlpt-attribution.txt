@@ -1,0 +1,49 @@
+LOL.HISTORY Japanese JLPT vocabulary data
+
+jlpt-vocabulary.json adapts OpenJLPT vocabulary CSVs for N5 through N1.
+OpenJLPT and its contributors: https://github.com/evanclan/OpenJLPT
+Upstream credit: Jonathan Waller's JLPT Resources (levels and English glosses),
+https://www.tanos.co.uk/jlpt/; JMdict by the Electronic Dictionary Research and
+Development Group (spelling and reading verification),
+https://www.edrdg.org/jmdict/j_jmdict.html
+OpenJLPT upstream notices: https://github.com/evanclan/OpenJLPT/blob/main/NOTICE.md
+
+Korean glosses and reversed translation links come from Korean Wiktionary
+contributors, via Tatu Ylonen's Kaikki.org/Wiktextract data:
+https://ko.wiktionary.org/ and https://kaikki.org/kowiktionary/rawdata.html
+
+Changes: exported vocabulary fields to JSON and omitted examples, grammar and
+kanji-only tables. Matched Korean meanings by Japanese headword and compatible
+part of speech when available; supplied 159 original Korean glosses for N5.
+Unmatched words retain OpenJLPT's English gloss and are labeled accordingly.
+Added hiragana readings above spellings and approximate Hangul readings
+derived from kana.
+Level assignments are community study estimates. The app is independent of
+the official Japanese-Language Proficiency Test.
+
+This edited vocabulary data is distributed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+jlpt-dictionary-*.json and jlpt-kanji.json adapt JMdict (Japanese and English)
+and KANJIDIC2 (English meanings, Japanese readings and Korean readings).
+Copyright James William Breen and Electronic Dictionary Research and
+Development Group (EDRDG). Korean readings in KANJIDIC2 by Charles Muller.
+JMdict documentation: https://www.edrdg.org/jmdict/j_jmdict.html
+KANJIDIC2 documentation: https://www.edrdg.org/kanjidic/kanjidic2_ov_legacy.html
+EDRDG licence: https://www.edrdg.org/edrdg/licence.html
+Local copies are included as jlpt-edrdg-jmDict.html, jlpt-edrdg-kanjidic.html,
+jlpt-edrdg-kanjidic-dtd.html and jlpt-edrdg-license.html.
+Dictionary data license: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Source JSON conversion: https://github.com/scriptin/jmdict-simplified (3.6.2).
+
+Changes: select preferred word forms and compatible senses, deduplicate
+against the graded vocabulary, join available Korean Wiktionary glosses, and
+derive hiragana and Hangul readings. Kanji notes select meanings and readings
+and supplement them with Korean Wiktionary glosses for single-character
+Japanese entries. Korean Wiktionary contributors are credited at
+https://ko.wiktionary.org/ (see each entry's revision history).
+
+To refresh the bundled dictionaries before releases, obtain the latest JMdict
+English and KANJIDIC2 English JSON archives from jmdict-simplified and a current
+Korean Wiktionary JSONL gzip from Kaikki. Run scripts/build-japanese-dictionary.js
+and scripts/build-japanese-kanji.js with the extracted JSON and gzip files.

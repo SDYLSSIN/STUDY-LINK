@@ -1,0 +1,6 @@
+STUDY-LINK 학습 자료
+한국사와 TOEIC 학습 카드는 LOL.HISTORY에서 사용한 편집 자료입니다.
+한국사 문제 원자료 안내: https://www.historyexam.go.kr/
+TOEIC 편집 및 자료 출처: ./toeic-attribution.txt
+JLPT 및 한자 자료 출처와 라이선스: ./jlpt-attribution.txt
+JLPT 데이터 및 한자 주석의 해당 파생 자료는 CC BY-SA 4.0으로 제공됩니다.

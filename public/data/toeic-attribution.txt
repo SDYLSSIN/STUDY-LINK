@@ -1,0 +1,48 @@
+LOL.HISTORY English–Korean vocabulary data
+
+toeic-dictionary.json is adapted from the en-ko StarDict release by
+koreader-dicts (Daniel Gregorini), dictionary date 2026-09-11.
+Source and attribution: https://danielgregorini.github.io/koreader-dicts/en/en-ko/
+Original archive: https://github.com/DanielGregorini/koreader-dicts/releases/latest/download/en-ko.zip
+
+Korean translations and available pronunciation information are derived from
+English Wiktionary contributors via Kaikki / Wiktextract.
+https://en.wiktionary.org/ · https://kaikki.org/
+
+The source compilation also credits Princeton University WordNet 3.0.
+WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
+https://wordnet.princeton.edu/license-and-commercial-use
+
+Changes: converted StarDict markup to JSON, selected Latin-script headwords
+with Hangul translations and kept up to four translation groups per entry.
+English definitions and the inflection index are omitted.
+The same source supplies toeic-wiktionary-more.json (additional Latin-script
+entries) and toeic-inflections.json (inflection and spelling links to headwords).
+These three adapted JSON files are distributed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+toeic-cc-kedict.json adapts cc-kedict by Masato Hagiwara and contributors,
+based in large part on English Wiktionary. Short English glosses with a
+Korean headword were reversed and exported as JSON.
+https://github.com/mhagiwara/cc-kedict
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+
+toeic-kengdic.json adapts Kengdic by Joe Speigle and contributors. Short
+English glosses with a Korean headword were reversed and exported as JSON.
+Records identified as engdic or mr.hanja were excluded. This editable JSON
+is distributed under the Mozilla Public License, version 2.0.
+https://github.com/garfieldnate/kengdic
+https://www.mozilla.org/en-US/MPL/2.0/
+
+toeic-core.json is independently written by LOL.HISTORY. Its topic groupings
+are informed by the public ETS TOEIC Listening and Reading examinee handbook.
+https://www.ets.org/pdfs/toeic/toeic-listening-reading-test-examinee-handbook.pdf
+The vocabulary is an independent learning resource. ETS does not endorse it.
+
+toeic-pronunciation.json contains approximate Hangul transcriptions of
+CMUdict (https://github.com/cmusphinx/cmudict; see cmudict-license.txt) and
+the IPA readings from the dictionary sources above. The adapted file is
+released under CC BY-SA 4.0, preserving CMUdict's original notice. Gaps were
+filled offline by converting eSpeak NG phonemes. Such rows have estimated=true.
+https://github.com/espeak-ng/espeak-ng
+https://github.com/echogarden-project/espeak-ng-emscripten (v0.3.5 build tool)
