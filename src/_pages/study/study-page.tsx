@@ -186,7 +186,8 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
     if (supportsQuestions(subject)) {
       const questions = load<Practice[]>(subject + "-questions");
       const bank = subject === "jlpt"
-        ? Promise.all([questions, load<Practice[]>("jlpt-n1-questions")]).then(([base, added]) => [...base, ...added])
+        ? Promise.all([questions, load<Practice[]>("jlpt-n1-questions"), load<Practice[]>("jlpt-level-questions")])
+          .then(([base, n1, levels]) => [...base, ...n1, ...levels])
         : questions;
       bank.then(data => { if (!controller.signal.aborted) setPractice(data); })
         .catch(() => { if (!controller.signal.aborted) setPracticeFailed(true); });
@@ -222,11 +223,11 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   const personalExam = exam[0]?.card.id.startsWith("local-jlpt-");
   const isExam = mode === "exam" || mode === "questions";
   const inExamMenu = isExam || mode === "review";
-  const questionSizes = mode === "questions" && subject === "jlpt" ? [5, 10, 20, 50, 100, 200] : [5, 10, 20];
+  const questionSizes = mode === "questions" && subject === "jlpt" ? [5, 10, 20, 40, 50, 100, 200] : [5, 10, 20];
   const questionCounts = questionSizes.filter(count => count <= (mode === "questions" ? practiceCards.length : cards.length));
   const examLength = questionCounts.includes(length) ? length : (questionCounts[0] ?? 0);
-  const n1PracticeSet = subject === "jlpt" && scope === "N1" && examLength === 200
-    ? practiceCards.filter(card => card.id.startsWith("jlpt-n1-authored-")) : [];
+  const fullAuthoredSet = subject === "jlpt" && isJlptLevel(scope) && examLength === (scope === "N1" ? 200 : 40)
+    ? practiceCards.filter(card => card.id.startsWith(`jlpt-${scope.toLowerCase()}-authored-`)) : [];
   const savedCardId = cardId || ((mode === "study" || mode === "review") && !letter ? card?.id ?? "" : "");
 
   useEffect(() => {
@@ -383,7 +384,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
             {supportsQuestions(subject) ? copy.words : copy.takeExam}
           </button>
           {supportsQuestions(subject) && <button type="button" className="secondary" aria-pressed={mode === "questions"}
-            onClick={() => chooseMode("questions")}>{copy.questions}</button>}
+            onClick={() => chooseMode("questions")}>{subject === "jlpt" ? "JLPT 모의문제" : copy.questions}</button>}
           <button type="button" className="secondary" aria-pressed={mode === "review"} onClick={() => chooseMode("review")}>{copy.review}</button>
         </nav>}
         {(mode === "study" || mode === "review") &&
@@ -467,10 +468,10 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
           </>}
           {isExam && (!exam.length ? <>
             <h2>{japaneseEdition ? (mode === "questions" ? "韓国語の問題演習" : copy.words) :
-              mode === "questions" ? "JLPT 문제 시험" : subject === "jlpt" ? "JLPT 단어 시험" : copy.examHeading}</h2>
+              mode === "questions" ? "JLPT 모의문제" : subject === "jlpt" ? "JLPT 단어 시험" : copy.examHeading}</h2>
             {mode === "questions" ? <>
               {japaneseEdition ? <p>語彙・文法・読解の練習問題です。提出後に日本語の解説を確認できます。</p> : <>
-              <p>한자 읽기, 어휘, 문법, 문장 배열, 독해를 기출 유형에 맞춰 연습합니다. 범위를 N1으로 고르면 자체 제작한 N1 모의문제를 풀 수 있습니다. 제출하면 한국어 해설이 나옵니다.</p>
+              <p>N5부터 N1까지 급수를 골라 한자 읽기, 어휘, 문법, 독해를 연습할 수 있습니다. N1에는 문장 배열도 있습니다. 모의문제를 제출하면 한국어 해설이 나옵니다.</p>
               <p><a href={jlptSamples} target="_blank" rel="noreferrer">JLPT 공식 예제 ↗</a>{" · "}
                 <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p></>}
               {subject === "jlpt" && <section className="guide-section">
@@ -504,7 +505,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
                 {questionCounts.map(count => <option key={count} value={count}>{count}{copy.unit}</option>)}
               </select></div>
             <button className="primary" disabled={!examLength || (mode !== "questions" && new Set(cards.map(item => item.answer)).size < 4)}
-              onClick={() => setExam(mode === "questions" ? shuffle(n1PracticeSet.length === 200 ? n1PracticeSet : practiceCards).slice(0, examLength)
+              onClick={() => setExam(mode === "questions" ? shuffle(fullAuthoredSet.length === examLength ? fullAuthoredSet : practiceCards).slice(0, examLength)
                 .map(card => ({ card, choices: shuffle(card.choices) })) : createExam(cards, examLength))}>{copy.examStart}</button>
             {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">{copy.latest} {latest.correct} / {latest.total}</p>}
           </> : <>
@@ -513,13 +514,13 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
               <button className="secondary" onClick={reset}>{copy.newExam}</button></div>}
             {exam.map(({ card: question, choices }, item) => <fieldset key={question.id}>
               <legend>{item + 1}. <span lang={japaneseEdition && !question.kind ? "ko" :
-                question.id.startsWith("jlpt-n1-authored-") ? "ja" : undefined}>{question.prompt}</span></legend>{question.hint && <p>{question.hint}</p>}
+                /^jlpt-n[1-5]-authored-/.test(question.id) ? "ja" : undefined}>{question.prompt}</span></legend>{question.hint && <p>{question.hint}</p>}
               {question.kind && <small>{question.group} · {question.kind}</small>}
               {question.passage && <p lang={japaneseEdition ? "ko" : "ja"} className="passage">{question.passage}</p>}
               {choices.map(choice => <label className="choice" key={choice}>
                 <input type="radio" name={`question-${item}`} checked={answers[item] === choice} disabled={submitted}
                   onChange={() => setAnswers({ ...answers, [item]: choice })} />
-                <span lang={personalExam || question.id.startsWith("jlpt-n1-authored-") ? "ja" : undefined}>{choice}</span>
+                <span lang={personalExam || /^jlpt-n[1-5]-authored-/.test(question.id) ? "ja" : undefined}>{choice}</span>
               </label>)}
               {submitted && <div className="answer"><strong>{answers[item] === question.answer ? copy.correct : copy.incorrect} · {question.answer}</strong>
                 {question.detail && <p>{question.detail}</p>}{kanjiNotes(question)}{koreanHanja(question)}</div>}
