@@ -19,7 +19,7 @@ export function KanjiExplanation({ word, notes }: { word: string; notes: Record<
   return <section className="kanji-panel" aria-label="한자 풀이">
     {characters.length > 1 && <div className="kanji-links" aria-label="단어 속 한자">{characters.map(characterButton)}</div>}
     <div className="kanji-entry" aria-live="polite">
-      <div><strong lang="ja">{active}</strong> <span>{note?.huneum ?? "훈음 자료 없음"}</span></div>
+      <div><strong lang="ja">{active}</strong> <span>{note?.huneum || "훈음 자료 없음"}</span></div>
       {note?.composition && <p><b>글자 구성</b> · {note.composition}</p>}
     </div>
     {(related.length > 0 || viewingRelated) && <div className="kanji-links" aria-label="연관 한자">

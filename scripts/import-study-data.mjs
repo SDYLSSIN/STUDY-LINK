@@ -10,11 +10,6 @@ const history = await read("history");
 const theory = await read("theory");
 const toeic = await read("toeic-core");
 const jlpt = await read("jlpt-vocabulary");
-const notes = Object.fromEntries((await readFile(new URL("./kanji-huneum.tsv", import.meta.url), "utf8"))
-  .trim().split(/\r?\n/).map(line => {
-    const [letter, huneum, composition, related] = line.split("\t");
-    return [letter, { huneum, composition, related: related?.split(" ").filter(Boolean) ?? [] }];
-  }));
 const japaneseCards = jlpt.filter(row => row.koreanMeaning);
 
 await write("history", {
@@ -32,7 +27,6 @@ await write("jlpt", {
     id: row.sourceId, group: row.level, prompt: row.word, hint: row.reading, answer: row.koreanMeaning,
     pronunciation: row.koreanReading,
   })),
-  kanji: notes,
 });
 for (const file of ["jlpt-attribution.txt", "toeic-attribution.txt", "jlpt-edrdg-jmDict.html",
   "jlpt-edrdg-kanjidic.html", "jlpt-edrdg-kanjidic-dtd.html", "jlpt-edrdg-license.html"]) {
@@ -45,6 +39,7 @@ await writeFile(resolve(target, "credits.txt"), [
   "TOEIC 편집 및 자료 출처: ./toeic-attribution.txt",
   "JLPT 및 한자 자료 출처와 라이선스: ./jlpt-attribution.txt",
   "한자 훈음과 보이는 글자 구성은 STUDY-LINK에서 직접 편집했습니다.",
+  "추가 한국식 훈음과 일본 글자 구성 자료: ./kanji-reference-license.txt",
   "金 훈음 참고: https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=37203",
   "氷·冰 글자 구성 참고: https://kanjibunka.com/kanji-faq/old-faq/q0486/",
   "JLPT 데이터 및 한자 주석의 해당 파생 자료는 CC BY-SA 4.0으로 제공됩니다.",

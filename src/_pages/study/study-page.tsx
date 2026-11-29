@@ -22,7 +22,7 @@ const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
 const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
 const modes: { id: Mode; label: string }[] = [
   { id: "study", label: "카드 학습" }, { id: "theory", label: "이론집" },
-  { id: "exam", label: "모의시험" }, { id: "review", label: "오답 복습" },
+  { id: "exam", label: "모의시험" },
 ];
 
 function shuffle<T>(items: T[]) {
@@ -88,7 +88,12 @@ export function StudyPage() {
       if (!response.ok) throw new Error("학습 자료를 불러오지 못했습니다.");
       return response.json();
     }
-    load<Deck>(subject).then(setDeck).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    const cards = load<Deck>(subject);
+    const completeDeck = subject === "jlpt"
+      ? Promise.all([cards, load<Record<string, Kanji>>("kanji-reference").catch(() => ({}))])
+        .then(([data, kanji]) => ({ ...data, kanji }))
+      : cards;
+    completeDeck.then(setDeck).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     if (subject === "jlpt") {
       load<Practice[]>("jlpt-questions").then(setPractice)
         .catch(() => { if (!controller.signal.aborted) setPracticeFailed(true); });
@@ -112,6 +117,7 @@ export function StudyPage() {
   const chapter = deck?.chapters?.[index];
   const correct = exam.filter((question, item) => answers[item] === question.card.answer).length;
   const isExam = mode === "exam" || mode === "questions";
+  const inExamMenu = isExam || mode === "review";
   const questionCounts = mode === "questions" ? [5, 10, 20].filter(count => count <= practiceCards.length) : [5, 10, 20];
   const examLength = questionCounts.includes(length) ? length : (questionCounts[0] ?? 0);
 
@@ -163,7 +169,6 @@ export function StudyPage() {
       <a className="download" href={download}>Windows 앱 다운로드 ↗</a>
     </div></header>
     <main className="shell">
-      <div className="intro"><h1>학습과 모의시험</h1><p>과목을 골라 공부하고, 시험에서 틀린 문제를 다시 풀어 보세요.</p></div>
       <div className="subjects" aria-label="학습 과목">{(Object.keys(subjects) as Subject[]).map(key =>
         <button key={key} className="subject" aria-label={subjects[key].name} aria-pressed={subject === key} onClick={() => chooseSubject(key)}>
           <span className="symbol" aria-hidden="true">{subjects[key].symbol}</span>
@@ -173,12 +178,16 @@ export function StudyPage() {
       <section className="workspace" aria-label={subjects[subject].name}>
         <nav className="tabs" aria-label="학습 방식">{modes
           .filter(item => item.id !== "theory" || subject === "history")
-          .map(item => <button key={item.id} aria-pressed={item.id === "exam" ? isExam : mode === item.id}
-            onClick={() => { if (item.id !== "exam" || !isExam) chooseMode(item.id); }}>{item.label}</button>)}</nav>
-        {isExam && subject === "jlpt" && !exam.length && <div className="exam-types" aria-label="시험 종류">
-          <button type="button" className="secondary" aria-pressed={mode === "exam"} onClick={() => chooseMode("exam")}>단어 시험</button>
-          <button type="button" className="secondary" aria-pressed={mode === "questions"} onClick={() => chooseMode("questions")}>문제 시험</button>
-        </div>}
+          .map(item => <button key={item.id} aria-pressed={item.id === "exam" ? inExamMenu : mode === item.id}
+            onClick={() => { if (item.id !== "exam" || !inExamMenu) chooseMode(item.id); }}>{item.label}</button>)}</nav>
+        {inExamMenu && !exam.length && <nav className="exam-types" aria-label="모의시험 메뉴">
+          <button type="button" className="secondary" aria-pressed={mode === "exam"} onClick={() => chooseMode("exam")}>
+            {subject === "jlpt" ? "단어 시험" : "시험 응시"}
+          </button>
+          {subject === "jlpt" && <button type="button" className="secondary" aria-pressed={mode === "questions"}
+            onClick={() => chooseMode("questions")}>문제 시험</button>}
+          <button type="button" className="secondary" aria-pressed={mode === "review"} onClick={() => chooseMode("review")}>오답 복습</button>
+        </nav>}
         {(mode === "study" || mode === "review") &&
         <div className="answer-settings">
           <button type="button" className="answer-toggle" role="switch" aria-checked={showAnswers} onClick={() => {
