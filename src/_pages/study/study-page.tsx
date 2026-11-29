@@ -6,11 +6,11 @@ import { KanjiExplanation, type Kanji } from "./kanji";
 const subjects = {
   history: { name: "한국사", mobileName: "한국사", caption: "시대별 이론과 문제", symbol: "史" },
   toeic: { name: "영어 TOEIC", mobileName: "영어", caption: "업무 상황별 핵심 어휘", symbol: "Aa" },
-  jlpt: { name: "일본어 JLPT", mobileName: "일본어", caption: "N5부터 N1까지 어휘", symbol: "あ" },
+  jlpt: { name: "일본어 JLPT", mobileName: "일본어", caption: "급수별 어휘와 상황별 회화", symbol: "あ" },
 };
 type Subject = keyof typeof subjects;
 type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string;
-  pronunciation?: string; kind?: string; passage?: string };
+  pronunciation?: string; aliases?: string[]; kind?: string; passage?: string };
 type Practice = Card & { choices: string[] };
 type Chapter = { Number: number; Title: string; Overview: string; Sections: { Title: string; Text: string }[] };
 type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji> };
@@ -23,6 +23,9 @@ type ReturnCard = Pick<Bookmark, "mode" | "scope" | "cardId" | "letter"> & {
 };
 const bookmarkCookie = "study_link_bookmark";
 const allowedModes: Mode[] = ["study", "theory", "exam", "questions", "review"];
+const isJlptLevel = (group: string) => /^N[1-5]$/.test(group);
+const normalized = (text: string) => text.normalize("NFKC").toLowerCase().trim();
+const compact = (text: string) => normalized(text).replace(/[\s\p{P}]/gu, "");
 const download = "https://github.com/SDYLSSIN/LOL_STUDY/releases/latest";
 const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
 const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
@@ -138,15 +141,22 @@ export function StudyPage() {
   }, [subject, bookmarkReady]);
 
   const allCards = deck?.cards ?? [];
-  const groups = Array.from(new Set(allCards.map(card => card.group)));
+  const groups = Array.from(new Set(allCards.map(card => card.group))).filter(group => mode !== "questions" || isJlptLevel(group));
   const cards = scope ? allCards.filter(card => card.group === scope) : allCards;
-  const searchTerms = search.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
-  const matchingCards = mode === "study" && searchTerms.length > 0 ? cards.filter(card => {
+  const searchTerms = normalized(search).split(/\s+/u).filter(Boolean);
+  const compactQuery = compact(search);
+  const matchingCards = mode === "study" && searchTerms.length > 0 ? cards.map(card => {
     const huneum = deck?.kanji ? Array.from(card.prompt, letter => deck.kanji?.[letter]?.huneum).join(" ") : "";
-    const text = [card.prompt, card.answer, card.pronunciation, card.hint, card.detail, huneum]
-      .filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
-    return searchTerms.every(term => text.includes(term));
-  }) : cards;
+    const pronunciation = [card.pronunciation, ...(card.aliases ?? [])].filter((value): value is string => Boolean(value)).map(compact);
+    const text = normalized([card.prompt, card.answer, card.pronunciation, card.hint, card.detail, huneum, ...(card.aliases ?? [])]
+      .filter(Boolean).join(" "));
+    let score = searchTerms.every(term => text.includes(term)) ? 1 : 0;
+    if (compactQuery) {
+      if (pronunciation.some(value => value.includes(compactQuery))) score = 2;
+      if (pronunciation.includes(compactQuery) || compact(card.prompt) === compactQuery || compact(card.answer) === compactQuery) score = 3;
+    }
+    return { card, score };
+  }).filter(result => result.score > 0).sort((left, right) => right.score - left.score).map(result => result.card) : cards;
   const practiceCards = subject === "jlpt" ? practice.filter(card => !scope || card.group === scope) : [];
   const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : matchingCards;
   const cardIndex = Math.max(0, shownCards.findIndex(item => item.id === cardId));
@@ -181,6 +191,7 @@ export function StudyPage() {
 
   function chooseMode(value: Mode) {
     if (value === mode) return;
+    if (value === "questions" && scope && !isJlptLevel(scope)) setScope("");
     reset(); setReturnCards([]); setMode(value);
   }
 
@@ -278,7 +289,13 @@ export function StudyPage() {
         {mode !== "theory" && !exam.length && <div className="filter">
           <label htmlFor={groupId}>학습 범위</label>
           <select id={groupId} value={scope} onChange={event => { setScope(event.target.value); reset(); setReturnCards([]); }}>
-            <option value="">전체</option>{groups.map(group => <option key={group}>{group}</option>)}
+            <option value="">전체</option>
+            {subject === "jlpt" ? <>
+              {groups.some(group => !isJlptLevel(group)) && <optgroup label="상황별 회화">
+                {groups.filter(group => !isJlptLevel(group)).map(group => <option key={group}>{group}</option>)}
+              </optgroup>}
+              <optgroup label="JLPT 급수">{groups.filter(isJlptLevel).map(group => <option key={group}>{group}</option>)}</optgroup>
+            </> : groups.map(group => <option key={group}>{group}</option>)}
           </select>
         </div>}
         {mode === "study" && deck && <div className="card-search" role="search">

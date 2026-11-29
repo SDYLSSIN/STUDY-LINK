@@ -11,6 +11,16 @@ const theory = await read("theory");
 const toeic = await read("toeic-core");
 const jlpt = await read("jlpt-vocabulary");
 const japaneseCards = jlpt.filter(row => row.koreanMeaning);
+const conversations = (await readFile(new URL("./japanese-conversation.tsv", import.meta.url), "utf8"))
+  .trim().split(/\r?\n/).map(line => {
+    const [topic, group, slug, prompt, hint, pronunciation, answer, detail, aliases] = line.split("\t");
+    if (!topic || !group || !slug || !prompt || !hint || !pronunciation || !answer || !detail)
+      throw new Error("Incomplete Japanese conversation card: " + line);
+    return { id: "conversation-" + topic + "-" + slug, group, prompt, hint, pronunciation, answer, detail,
+      aliases: aliases?.split(",").map(alias => alias.trim()) };
+  });
+if (new Set(conversations.map(card => card.id)).size !== conversations.length)
+  throw new Error("Duplicate Japanese conversation card ID");
 
 await write("history", {
   cards: history.filter(row => row.enabled && row.prompt && row.answer).map(row => ({
@@ -23,10 +33,10 @@ await write("toeic", {
   cards: toeic.map(row => ({ id: row.word, group: row.topic, prompt: row.word, answer: row.meaning, detail: row.usage })),
 });
 await write("jlpt", {
-  cards: japaneseCards.map(row => ({
+  cards: [...japaneseCards.map(row => ({
     id: row.sourceId, group: row.level, prompt: row.word, hint: row.reading, answer: row.koreanMeaning,
     pronunciation: row.koreanReading,
-  })),
+  })), ...conversations],
 });
 for (const file of ["jlpt-attribution.txt", "toeic-attribution.txt", "jlpt-edrdg-jmDict.html",
   "jlpt-edrdg-kanjidic.html", "jlpt-edrdg-kanjidic-dtd.html", "jlpt-edrdg-license.html"]) {
@@ -38,6 +48,7 @@ await writeFile(resolve(target, "credits.txt"), [
   "한국사 문제 원자료 안내: https://www.historyexam.go.kr/",
   "TOEIC 편집 및 자료 출처: ./toeic-attribution.txt",
   "JLPT 및 한자 자료 출처와 라이선스: ./jlpt-attribution.txt",
+  "일상·연인·여행 회화는 STUDY-LINK에서 예문과 한국어 설명을 작성했습니다.",
   "한자 훈음과 보이는 글자 구성은 STUDY-LINK에서 직접 편집했습니다.",
   "추가 한국식 훈음과 일본 글자 구성 자료: ./kanji-reference-license.txt",
   "金 훈음 참고: https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=37203",
