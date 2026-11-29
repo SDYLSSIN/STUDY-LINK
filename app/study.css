@@ -29,7 +29,7 @@ p { color:var(--muted); line-height:1.65; }
 @media(prefers-reduced-motion:reduce) { .switch-track::after { transition:none; } }
 .filter, .controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-block:12px; }
 .filter label { font-size:.9rem; font-weight:700; }
-.study-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:8px; margin-block:10px; }
+.study-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.8fr); gap:8px; margin-block:10px; }
 .scope-field, .card-search { display:flex; align-items:center; gap:6px; min-width:0; }
 .scope-field label, .card-search label { font-size:.9rem; font-weight:700; white-space:nowrap; }
 .study-filters select, .card-search input { flex:1; width:0; min-width:0; height:40px; padding-inline:8px; }
@@ -82,7 +82,7 @@ legend { max-width:100%; overflow-wrap:anywhere; font-weight:750; }
   .workspace { margin-top:12px; }
   .tabs { margin-bottom:8px; padding-bottom:6px; }
   .answer-settings, .filter, .study-filters, .controls { margin-block:6px; }
-  .study-filters { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); }
+  .study-filters { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); }
   .answer-settings small { display:none; }
   .card { padding:12px; margin-block:10px; }
   .card h2, .card h2 + p { margin-block:4px 7px; }
