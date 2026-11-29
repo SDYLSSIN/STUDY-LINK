@@ -14,6 +14,10 @@ type Subject = keyof typeof subjects;
 type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string;
   pronunciation?: string; aliases?: string[]; kind?: string; passage?: string; hanja?: string };
 type Practice = Card & { choices: string[] };
+type CardMark = "mastered" | "unmastered";
+type CardMarks = Partial<Record<Subject, Record<string, CardMark>>>;
+const cardMarksKey = "study-link:card-marks";
+const hideMasteredKey = "study-link:hide-mastered";
 
 function readPersonalJlptQuestions(text: string): Practice[] {
   const rows: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
@@ -139,11 +143,16 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   const [latest, setLatest] = useState<Attempt>();
   const [personalQuestions, setPersonalQuestions] = useState<Practice[]>([]);
   const [personalImportError, setPersonalImportError] = useState(false);
+  const [cardMarks, setCardMarks] = useState<CardMarks>({});
+  const [cardView, setCardView] = useState<CardMark | "all">("all");
+  const [hideMastered, setHideMastered] = useState(false);
 
   useEffect(() => {
     setWrong(readSaved("study-link:wrong", {}));
     setLatest(readSaved<Attempt | undefined>(latestKey, undefined));
     setShowAnswers(readSaved<boolean>("study-link:show-answers", true) !== false);
+    setCardMarks(readSaved<CardMarks>(cardMarksKey, {}));
+    setHideMastered(readSaved(hideMasteredKey, false));
     const saved = readBookmark(bookmarkCookie);
     const params = new URLSearchParams(location.search);
     const requested = params.get("study");
@@ -211,7 +220,11 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
     return { card, score };
   }).filter(result => result.score > 0).sort((left, right) => right.score - left.score).map(result => result.card) : cards;
   const practiceCards = practice.filter(card => !scope || card.group === scope);
-  const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : matchingCards;
+  const subjectMarks = cardMarks[subject];
+  const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) :
+    mode === "study" && !returnCards.length ? matchingCards.filter(item => cardView === "all"
+      ? !hideMastered || subjectMarks?.[item.id] !== "mastered"
+      : subjectMarks?.[item.id] === cardView) : matchingCards;
   const cardIndex = Math.max(0, shownCards.findIndex(item => item.id === cardId));
   const card = shownCards[cardIndex];
   const chapterIndex = index < (deck?.chapters?.length ?? 0) ? index : 0;
@@ -229,12 +242,28 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
   const savedCardId = cardId || ((mode === "study" || mode === "review") && !letter ? card?.id ?? "" : "");
 
   useEffect(() => {
-    if (!bookmarkReady || !deck || search.trim() || returnCards.length) return;
+    if (!bookmarkReady || !deck || search.trim() || returnCards.length || (mode === "study" && cardView !== "all")) return;
     const bookmark: Bookmark = { subject, mode, scope, cardId: savedCardId, chapterIndex: index, letter };
     writeBookmark(bookmarkCookie, bookmark);
     writeBookmark(progressCookie(subject, mode), bookmark);
     writeBookmark(progressCookie(subject, mode, scope), bookmark);
-  }, [bookmarkReady, bookmarkCookie, deck, subject, mode, scope, savedCardId, index, letter, search, returnCards.length]);
+  }, [bookmarkReady, bookmarkCookie, deck, subject, mode, scope, savedCardId, index, letter, search, returnCards.length, cardView]);
+
+  function markCard(item: Card, mark: CardMark) {
+    const latest = readSaved<CardMarks>(cardMarksKey, cardMarks);
+    const nextSubject = { ...latest[subject] };
+    const nextMark = nextSubject[item.id] === mark ? undefined : mark;
+    if (nextMark) nextSubject[item.id] = nextMark;
+    else delete nextSubject[item.id];
+    const next = { ...latest, [subject]: nextSubject };
+    setCardMarks(next);
+    writeSaved(cardMarksKey, next);
+    const staysVisible = cardView === "all" ? !hideMastered || nextMark !== "mastered" : nextMark === cardView;
+    if (!returnCards.length && !staysVisible) {
+      setCardId(shownCards[cardIndex + 1]?.id ?? shownCards[cardIndex - 1]?.id ?? "");
+      setRevealed(false);
+    }
+  }
 
   function reset() {
     setIndex(0); setCardId(""); setLetter(""); setRevealed(false); setExam([]); setAnswers({}); setSubmitted(false);
@@ -251,6 +280,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
     if (subject === value) return;
     reset(); setSearch(""); setReturnCards([]); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
     restoreProgress(value, "study");
+    setCardView("all");
     setMode("study"); setSubject(value);
   }
 
@@ -424,10 +454,30 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
             }} />
         </div>}
         </div>}
+        {mode === "study" && <div className="card-status-toolbar">
+          <label htmlFor={`${groupId}-card-view`}>{copy.cardStatus}</label>
+          <select id={`${groupId}-card-view`} value={cardView} onChange={event => {
+            const view = event.target.value as CardMark | "all";
+            setCardView(view); setLetter(""); setReturnCards([]); setRevealed(false);
+            if (view === "all" && !search.trim()) restoreProgress(subject, mode, scope);
+          }}>
+            <option value="all">{copy.all}</option>
+            <option value="mastered">{copy.mastered}</option>
+            <option value="unmastered">{copy.unmastered}</option>
+          </select>
+          {cardView === "all" && <label className="hide-mastered">
+            <input type="checkbox" checked={hideMastered} onChange={event => {
+              const hidden = event.target.checked;
+              setHideMastered(hidden); setRevealed(false);
+              writeSaved(hideMasteredKey, hidden);
+            }} />
+            {copy.hideMastered}
+          </label>}
+        </div>}
         {failed ? <p role="alert">{copy.loadFailed}</p> : !deck ? <p role="status">{copy.loading}</p> : <>
           {!letterNote && (mode === "study" || mode === "review") && card && navigation(shownCards.length)}
           {mode === "study" && searchTerms.length > 0 && <p className="search-count" role="status">
-            {japaneseEdition ? `検索結果 ${matchingCards.length.toLocaleString()}件` : `검색 결과 ${matchingCards.length.toLocaleString()}개`}</p>}
+            {japaneseEdition ? `検索結果 ${shownCards.length.toLocaleString()}件` : `검색 결과 ${shownCards.length.toLocaleString()}개`}</p>}
           {mode === "study" && (returnCards.length > 0 || letterNote) && <div className="related-navigation">
             <button type="button" className="secondary" onClick={() => backToCard()}>
               {japaneseEdition ? "前のカードへ" : returnCards.length > 0 ? "이전 카드로" : "단어장으로"}</button>
@@ -448,14 +498,23 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
             </div>
           </article>}
           {!letterNote && (mode === "study" || mode === "review") && (card ? <>
-            <article className="card"><small>{card.group}</small><h2 lang={japaneseEdition ? "ko" : undefined}>{card.prompt}</h2>{card.hint && <p>
+            <article className="card">
+              <div className="study-card-header"><small>{card.group}</small>
+                {mode === "study" && <div className="card-mark-buttons" role="group" aria-label={copy.cardStatus}>
+                  <button type="button" aria-label={copy.markMastered} title={copy.markMastered}
+                    aria-pressed={subjectMarks?.[card.id] === "mastered"} onClick={() => markCard(card, "mastered")}>O</button>
+                  <button type="button" aria-label={copy.markUnmastered} title={copy.markUnmastered}
+                    aria-pressed={subjectMarks?.[card.id] === "unmastered"} onClick={() => markCard(card, "unmastered")}>X</button>
+                </div>}
+              </div>
+              <h2 lang={japaneseEdition ? "ko" : undefined}>{card.prompt}</h2>{card.hint && <p>
               <span lang={subject === "jlpt" ? "ja" : undefined}>{card.hint}</span>
               {card.pronunciation && <span className="reading-note">{card.pronunciation}</span>}</p>}
               {card.passage && <p lang={japaneseEdition ? "ko" : "ja"} className="passage">{card.passage}</p>}
               {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}{koreanHanja(card)}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>{copy.reveal}</button>}
             </article>
-          </> : <p>{mode === "review" ? copy.emptyReview : copy.emptySearch}</p>)}
+          </> : <p>{mode === "review" ? copy.emptyReview : matchingCards.length > 0 ? copy.emptyStatus : copy.emptySearch}</p>)}
           {mode === "theory" && chapter && <>
             <div className="filter"><label htmlFor={`${groupId}-chapter`}>찾아보기</label><select id={`${groupId}-chapter`} value={chapterIndex}
               onChange={event => setIndex(Number(event.target.value))}>{deck.chapters?.map((item, position) =>
