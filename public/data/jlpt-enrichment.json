@@ -728,5 +728,529 @@
     "prompt": "着替える",
     "hint": "きがえる",
     "answer": "옷을 갈아입다"
+  },
+  {
+    "id": "jlpt-enrichment-柔軟",
+    "group": "N2",
+    "prompt": "柔軟",
+    "hint": "じゅうなん",
+    "answer": "유연함",
+    "detail": "状況に応じて手順を変えられるよう、柔軟な対応を心掛けている。"
+  },
+  {
+    "id": "jlpt-enrichment-妥当",
+    "group": "N2",
+    "prompt": "妥当",
+    "hint": "だとう",
+    "answer": "합리적이고 타당함",
+    "detail": "年齢制限を設けるには、その理由が合理的で妥当でなければならない。"
+  },
+  {
+    "id": "jlpt-enrichment-蓄積",
+    "group": "N2",
+    "prompt": "蓄積",
+    "hint": "ちくせき",
+    "answer": "쌓아 모음, 축적",
+    "detail": "試験の記録を十年間蓄積したことで、季節による違いが見えてきた。"
+  },
+  {
+    "id": "jlpt-enrichment-妨げる",
+    "group": "N2",
+    "prompt": "妨げる",
+    "hint": "さまたげる",
+    "answer": "방해하다",
+    "detail": "机の上に広がった配線は、作業のじゃまになり、機器の操作を妨げる。"
+  },
+  {
+    "id": "jlpt-enrichment-兼ねる",
+    "group": "N2",
+    "prompt": "兼ねる",
+    "hint": "かねる",
+    "answer": "두 역할을 겸하다",
+    "detail": "この部屋は休憩室と打合せ室の二つの役割を兼ねる。"
+  },
+  {
+    "id": "jlpt-enrichment-試みる",
+    "group": "N2",
+    "prompt": "試みる",
+    "hint": "こころみる",
+    "answer": "시험 삼아 해 보다",
+    "detail": "効果がまだ分からないため、まず一部の店舗で新方式を試みる。"
+  },
+  {
+    "id": "jlpt-enrichment-証明",
+    "group": "N3",
+    "prompt": "証明",
+    "hint": "しょうめい",
+    "answer": "사실임을 증명함",
+    "detail": "同じ条件で同じ結果が出ることを確認し、説明の正しさを証明した。"
+  },
+  {
+    "id": "jlpt-enrichment-延長",
+    "group": "N3",
+    "prompt": "延長",
+    "hint": "えんちょう",
+    "answer": "길이 또는 시간을 늘림",
+    "detail": "工事が遅れているため、施設の休館期間の延長が決まった。"
+  },
+  {
+    "id": "jlpt-enrichment-防ぐ",
+    "group": "N3",
+    "prompt": "防ぐ",
+    "hint": "ふせぐ",
+    "answer": "막다, 예방하다",
+    "detail": "火事を防ぐため、建物の中でたばこを吸ってはいけない。"
+  },
+  {
+    "id": "jlpt-enrichment-支える",
+    "group": "N3",
+    "prompt": "支える",
+    "hint": "ささえる",
+    "answer": "떠받치다, 지원하다",
+    "detail": "地域の店を買い物で支えるため、なるべく近所で物を買う。"
+  },
+  {
+    "id": "jlpt-enrichment-確かめる",
+    "group": "N3",
+    "prompt": "確かめる",
+    "hint": "たしかめる",
+    "answer": "확인하다",
+    "detail": "家を出る前に、窓が全部閉まっているか確かめる。"
+  },
+  {
+    "id": "jlpt-enrichment-留守",
+    "group": "N4",
+    "prompt": "留守",
+    "hint": "るす",
+    "answer": "집이나 자리를 비움",
+    "detail": "電話をしたが家には誰もいなかった。皆留守だったようだ。"
+  },
+  {
+    "id": "jlpt-enrichment-片付ける",
+    "group": "N4",
+    "prompt": "片付ける",
+    "hint": "かたづける",
+    "answer": "정리하거나 치우다",
+    "detail": "食事のあと、皿やコップを片付ける。"
+  },
+  {
+    "id": "jlpt-enrichment-水面下で",
+    "group": "N1",
+    "prompt": "水面下で",
+    "hint": "すいめんかで",
+    "answer": "드러나지 않게, 물밑에서"
+  },
+  {
+    "id": "jlpt-enrichment-歯止めをかける",
+    "group": "N1",
+    "prompt": "歯止めをかける",
+    "hint": "はどめをかける",
+    "answer": "더 심해지지 않도록 제동을 걸다"
+  },
+  {
+    "id": "jlpt-enrichment-議論を尽くす",
+    "group": "N1",
+    "prompt": "議論を尽くす",
+    "hint": "ぎろんをつくす",
+    "answer": "충분히 논의하다"
+  },
+  {
+    "id": "jlpt-enrichment-異議を申し立てる",
+    "group": "N1",
+    "prompt": "異議を申し立てる",
+    "hint": "いぎをもうしたてる",
+    "answer": "정식으로 이의를 제기하다"
+  },
+  {
+    "id": "jlpt-enrichment-運用を見直す",
+    "group": "N1",
+    "prompt": "運用を見直す",
+    "hint": "うんようをみなおす",
+    "answer": "운영 방식을 재검토하다"
+  },
+  {
+    "id": "jlpt-enrichment-論旨を整理する",
+    "group": "N1",
+    "prompt": "論旨を整理する",
+    "hint": "ろんしをせいりする",
+    "answer": "글이나 발언의 논지를 정리하다"
+  },
+  {
+    "id": "jlpt-enrichment-条件を突き合わせる",
+    "group": "N1",
+    "prompt": "条件を突き合わせる",
+    "hint": "じょうけんをつきあわせる",
+    "answer": "조건을 서로 대조하다"
+  },
+  {
+    "id": "jlpt-enrichment-方針を貫く",
+    "group": "N1",
+    "prompt": "方針を貫く",
+    "hint": "ほうしんをつらぬく",
+    "answer": "방침을 끝까지 관철하다"
+  },
+  {
+    "id": "jlpt-enrichment-不信を払拭する",
+    "group": "N1",
+    "prompt": "不信を払拭する",
+    "hint": "ふしんをふっしょくする",
+    "answer": "불신을 없애다"
+  },
+  {
+    "id": "jlpt-enrichment-資料を読み込む",
+    "group": "N1",
+    "prompt": "資料を読み込む",
+    "hint": "しりょうをよみこむ",
+    "answer": "자료를 깊이 읽고 이해하다"
+  },
+  {
+    "id": "jlpt-enrichment-暗黙の前提",
+    "group": "N1",
+    "prompt": "暗黙の前提",
+    "hint": "あんもくのぜんてい",
+    "answer": "겉으로 드러내지 않은 전제"
+  },
+  {
+    "id": "jlpt-enrichment-共通認識",
+    "group": "N1",
+    "prompt": "共通認識",
+    "hint": "きょうつうにんしき",
+    "answer": "함께 공유하는 인식"
+  },
+  {
+    "id": "jlpt-enrichment-状況を把握する",
+    "group": "N2",
+    "prompt": "状況を把握する",
+    "hint": "じょうきょうをはあくする",
+    "answer": "상황을 파악하다"
+  },
+  {
+    "id": "jlpt-enrichment-優先順位を決める",
+    "group": "N2",
+    "prompt": "優先順位を決める",
+    "hint": "ゆうせんじゅんいをきめる",
+    "answer": "우선순위를 정하다"
+  },
+  {
+    "id": "jlpt-enrichment-副作用を確かめる",
+    "group": "N2",
+    "prompt": "副作用を確かめる",
+    "hint": "ふくさようをたしかめる",
+    "answer": "부작용을 확인하다"
+  },
+  {
+    "id": "jlpt-enrichment-定期点検を怠る",
+    "group": "N2",
+    "prompt": "定期点検を怠る",
+    "hint": "ていきてんけんをおこたる",
+    "answer": "정기 점검을 소홀히 하다"
+  },
+  {
+    "id": "jlpt-enrichment-役割を兼ねる",
+    "group": "N2",
+    "prompt": "役割を兼ねる",
+    "hint": "やくわりをかねる",
+    "answer": "다른 역할도 겸하다"
+  },
+  {
+    "id": "jlpt-enrichment-不足分を賄う",
+    "group": "N2",
+    "prompt": "不足分を賄う",
+    "hint": "ふそくぶんをまかなう",
+    "answer": "모자라는 부분을 충당하다"
+  },
+  {
+    "id": "jlpt-enrichment-停電に備える",
+    "group": "N2",
+    "prompt": "停電に備える",
+    "hint": "ていでんにそなえる",
+    "answer": "정전에 대비하다"
+  },
+  {
+    "id": "jlpt-enrichment-受付が滞る",
+    "group": "N2",
+    "prompt": "受付が滞る",
+    "hint": "うけつけがとどこおる",
+    "answer": "접수 진행이 지체되다"
+  },
+  {
+    "id": "jlpt-enrichment-受取票",
+    "group": "N2",
+    "prompt": "受取票",
+    "hint": "うけとりひょう",
+    "answer": "물건을 받을 때 제시하는 수령표"
+  },
+  {
+    "id": "jlpt-enrichment-入金を確認する",
+    "group": "N2",
+    "prompt": "入金を確認する",
+    "hint": "にゅうきんをかくにんする",
+    "answer": "입금을 확인하다"
+  },
+  {
+    "id": "jlpt-enrichment-申込期限",
+    "group": "N2",
+    "prompt": "申込期限",
+    "hint": "もうしこみきげん",
+    "answer": "신청 마감 기한"
+  },
+  {
+    "id": "jlpt-enrichment-原則として",
+    "group": "N2",
+    "prompt": "原則として",
+    "hint": "げんそくとして",
+    "answer": "원칙적으로"
+  },
+  {
+    "id": "jlpt-enrichment-条件を満たす",
+    "group": "N3",
+    "prompt": "条件を満たす",
+    "hint": "じょうけんをみたす",
+    "answer": "조건을 충족하다"
+  },
+  {
+    "id": "jlpt-enrichment-案を出す",
+    "group": "N3",
+    "prompt": "案を出す",
+    "hint": "あんをだす",
+    "answer": "안을 내다, 제안하다"
+  },
+  {
+    "id": "jlpt-enrichment-書類を並べ直す",
+    "group": "N3",
+    "prompt": "書類を並べ直す",
+    "hint": "しょるいをならべなおす",
+    "answer": "서류를 다시 배열하다"
+  },
+  {
+    "id": "jlpt-enrichment-採点基準",
+    "group": "N3",
+    "prompt": "採点基準",
+    "hint": "さいてんきじゅん",
+    "answer": "채점 기준"
+  },
+  {
+    "id": "jlpt-enrichment-休館期間",
+    "group": "N3",
+    "prompt": "休館期間",
+    "hint": "きゅうかんきかん",
+    "answer": "시설을 열지 않는 기간"
+  },
+  {
+    "id": "jlpt-enrichment-火事を防ぐ",
+    "group": "N3",
+    "prompt": "火事を防ぐ",
+    "hint": "かじをふせぐ",
+    "answer": "화재를 예방하다"
+  },
+  {
+    "id": "jlpt-enrichment-朝食代",
+    "group": "N3",
+    "prompt": "朝食代",
+    "hint": "ちょうしょくだい",
+    "answer": "아침 식사 비용"
+  },
+  {
+    "id": "jlpt-enrichment-荷物を預ける",
+    "group": "N3",
+    "prompt": "荷物を預ける",
+    "hint": "にもつをあずける",
+    "answer": "짐을 맡기다"
+  },
+  {
+    "id": "jlpt-enrichment-採寸する",
+    "group": "N3",
+    "prompt": "採寸する",
+    "hint": "さいすんする",
+    "answer": "치수를 재다"
+  },
+  {
+    "id": "jlpt-enrichment-部品の向き",
+    "group": "N3",
+    "prompt": "部品の向き",
+    "hint": "ぶひんのむき",
+    "answer": "부품의 방향"
+  },
+  {
+    "id": "jlpt-enrichment-未使用",
+    "group": "N3",
+    "prompt": "未使用",
+    "hint": "みしよう",
+    "answer": "아직 사용하지 않음"
+  },
+  {
+    "id": "jlpt-enrichment-受取窓口",
+    "group": "N3",
+    "prompt": "受取窓口",
+    "hint": "うけとりまどぐち",
+    "answer": "물건을 받는 창구"
+  },
+  {
+    "id": "jlpt-enrichment-旅行の支度",
+    "group": "N4",
+    "prompt": "旅行の支度",
+    "hint": "りょこうのしたく",
+    "answer": "여행 채비"
+  },
+  {
+    "id": "jlpt-enrichment-銀行に用事がある",
+    "group": "N4",
+    "prompt": "銀行に用事がある",
+    "hint": "ぎんこうにようじがある",
+    "answer": "은행에 볼일이 있다"
+  },
+  {
+    "id": "jlpt-enrichment-学校へ行く途中で",
+    "group": "N4",
+    "prompt": "学校へ行く途中で",
+    "hint": "がっこうへいくとちゅうで",
+    "answer": "학교에 가는 도중에"
+  },
+  {
+    "id": "jlpt-enrichment-最後の電車に間に合う",
+    "group": "N4",
+    "prompt": "最後の電車に間に合う",
+    "hint": "さいごのでんしゃにまにあう",
+    "answer": "막차 시간에 늦지 않다"
+  },
+  {
+    "id": "jlpt-enrichment-手紙が届く",
+    "group": "N4",
+    "prompt": "手紙が届く",
+    "hint": "てがみがとどく",
+    "answer": "편지가 도착하다"
+  },
+  {
+    "id": "jlpt-enrichment-講義の始まる時間",
+    "group": "N4",
+    "prompt": "講義の始まる時間",
+    "hint": "こうぎのはじまるじかん",
+    "answer": "강의가 시작하는 시간"
+  },
+  {
+    "id": "jlpt-enrichment-雨が降り始める",
+    "group": "N4",
+    "prompt": "雨が降り始める",
+    "hint": "あめがふりはじめる",
+    "answer": "비가 내리기 시작하다"
+  },
+  {
+    "id": "jlpt-enrichment-いつもどおり",
+    "group": "N4",
+    "prompt": "いつもどおり",
+    "hint": "いつもどおり",
+    "answer": "평소대로"
+  },
+  {
+    "id": "jlpt-enrichment-図書室の本を返す",
+    "group": "N4",
+    "prompt": "図書室の本を返す",
+    "hint": "としょしつのほんをかえす",
+    "answer": "도서실 책을 반납하다"
+  },
+  {
+    "id": "jlpt-enrichment-友達を映画に誘う",
+    "group": "N4",
+    "prompt": "友達を映画に誘う",
+    "hint": "ともだちをえいがにさそう",
+    "answer": "친구에게 영화를 같이 보자고 하다"
+  },
+  {
+    "id": "jlpt-enrichment-時間に間に合う",
+    "group": "N4",
+    "prompt": "時間に間に合う",
+    "hint": "じかんにまにあう",
+    "answer": "시간에 맞추다, 늦지 않다"
+  },
+  {
+    "id": "jlpt-enrichment-持ち帰る",
+    "group": "N4",
+    "prompt": "持ち帰る",
+    "hint": "もちかえる",
+    "answer": "가져가다, 가져오다"
+  },
+  {
+    "id": "jlpt-enrichment-家を出る",
+    "group": "N5",
+    "prompt": "家を出る",
+    "hint": "いえをでる",
+    "answer": "집을 나서다"
+  },
+  {
+    "id": "jlpt-enrichment-店の入口",
+    "group": "N5",
+    "prompt": "店の入口",
+    "hint": "みせのいりぐち",
+    "answer": "가게 입구"
+  },
+  {
+    "id": "jlpt-enrichment-靴をはく",
+    "group": "N5",
+    "prompt": "靴をはく",
+    "hint": "くつをはく",
+    "answer": "신발을 신다"
+  },
+  {
+    "id": "jlpt-enrichment-皿にのせる",
+    "group": "N5",
+    "prompt": "皿にのせる",
+    "hint": "さらにのせる",
+    "answer": "접시 위에 올리다"
+  },
+  {
+    "id": "jlpt-enrichment-窓を開ける",
+    "group": "N5",
+    "prompt": "窓を開ける",
+    "hint": "まどをあける",
+    "answer": "창문을 열다"
+  },
+  {
+    "id": "jlpt-enrichment-ドアを閉める",
+    "group": "N5",
+    "prompt": "ドアを閉める",
+    "hint": "どあをしめる",
+    "answer": "문을 닫다"
+  },
+  {
+    "id": "jlpt-enrichment-目がさめる",
+    "group": "N5",
+    "prompt": "目がさめる",
+    "hint": "めがさめる",
+    "answer": "잠에서 깨다"
+  },
+  {
+    "id": "jlpt-enrichment-友達に会う",
+    "group": "N5",
+    "prompt": "友達に会う",
+    "hint": "ともだちにあう",
+    "answer": "친구를 만나다"
+  },
+  {
+    "id": "jlpt-enrichment-学校が始まる",
+    "group": "N5",
+    "prompt": "学校が始まる",
+    "hint": "がっこうがはじまる",
+    "answer": "학교 수업이 시작되다"
+  },
+  {
+    "id": "jlpt-enrichment-朝ごはんを食べる",
+    "group": "N5",
+    "prompt": "朝ごはんを食べる",
+    "hint": "あさごはんをたべる",
+    "answer": "아침밥을 먹다"
+  },
+  {
+    "id": "jlpt-enrichment-青い傘",
+    "group": "N5",
+    "prompt": "青い傘",
+    "hint": "あおいかさ",
+    "answer": "파란 우산"
+  },
+  {
+    "id": "jlpt-enrichment-午後に買い物へ行く",
+    "group": "N5",
+    "prompt": "午後に買い物へ行く",
+    "hint": "ごごにかいものへいく",
+    "answer": "오후에 장을 보러 가다"
   }
 ]

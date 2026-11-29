@@ -45,8 +45,6 @@ const isQuestionScope = (subject: Subject, group: string) => subject === "korean
 const normalized = (text: string) => text.normalize("NFKC").toLowerCase().trim()
   .replace(/[ァ-ヶ]/gu, kana => String.fromCharCode(kana.charCodeAt(0) - 0x60));
 const compact = (text: string) => normalized(text).replace(/[\s\p{P}]/gu, "");
-const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
-const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
 const modes = ["study", "theory", "exam"] as const;
 
 function shuffle<T>(items: T[]) {
@@ -470,12 +468,9 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
             <h2>{japaneseEdition ? (mode === "questions" ? "韓国語の問題演習" : copy.words) :
               mode === "questions" ? "JLPT 모의문제" : subject === "jlpt" ? "JLPT 단어 시험" : copy.examHeading}</h2>
             {mode === "questions" ? <>
-              {japaneseEdition ? <p>語彙・文法・読解の練習問題です。提出後に日本語の解説を確認できます。</p> : <>
-              <p>N5부터 N1까지 급수를 골라 한자 읽기, 어휘, 문법, 독해를 연습할 수 있습니다. N1에는 문장 배열도 있습니다. 모의문제를 제출하면 한국어 해설이 나옵니다.</p>
-              <p><a href={jlptSamples} target="_blank" rel="noreferrer">JLPT 공식 예제 ↗</a>{" · "}
-                <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p></>}
-              {subject === "jlpt" && <section className="guide-section">
-                <h3>내 JLPT 문제 풀기</h3>
+              {japaneseEdition && <p>語彙・文法・読解の練習問題です。提出後に日本語の解説を確認できます。</p>}
+              {subject === "jlpt" && <details className="guide-section">
+                <summary>내 JLPT 문제 풀기</summary>
                 <p>문제 파일을 선택하면 파일에 적힌 순서대로 풀 수 있습니다. 파일은 현재 탭에서만 읽습니다.</p>
                 <label htmlFor={`${groupId}-personal`}>개인용 JLPT 문제 파일</label>{" "}
                 <input id={`${groupId}-personal`} type="file" accept=".json,application/json" onChange={async event => {
@@ -496,7 +491,7 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
                 {personalQuestions.length > 0 && <p><button type="button" className="secondary"
                   onClick={() => setExam(personalQuestions.map(card => ({ card, choices: card.choices })))}>
                   개인 문제 {personalQuestions.length}개 풀기</button></p>}
-              </section>}
+              </details>}
               {practiceFailed ? <p role="alert">{copy.questionError}</p> :
                 <p>{practice.length ? `${copy.selectedScope} ${practiceCards.length}${copy.unit}` : copy.questionLoad}</p>}
             </> : <p>{copy.examIntro}</p>}

@@ -56,8 +56,13 @@ write("jlpt-n1-questions", questions);
 
 const vocabularyCards = JSON.parse(readFileSync(data("jlpt"), "utf8")).cards;
 const existing = new Set(vocabularyCards.map(card => card.prompt.normalize("NFKC")));
+const levelVocabulary = JSON.parse(readFileSync(new URL("./jlpt-level-practice-source.json", import.meta.url), "utf8"));
+const levelContexts = JSON.parse(readFileSync(new URL("./jlpt-level-contexts.json", import.meta.url), "utf8"));
 const candidates = [...vocab.map(([word, reading, meaning, sentence]) =>
-  ["N1", word, reading, meaning, sentence.replace("【】", word)]), ...read("attachment-vocabulary", 4)];
+  ["N1", word, reading, meaning, sentence.replace("【】", word)]), ...read("attachment-vocabulary", 4),
+  ...Object.entries(levelVocabulary).flatMap(([group, { v }]) => v.map(([word, reading, meaning], index) =>
+    [group, word, reading, meaning, levelContexts[group][index].replace("（　）", word)])),
+  ...read("mock-vocabulary", 4)];
 const extra = [];
 for (const [group, prompt, hint, answer, detail] of candidates) {
   const key = prompt.normalize("NFKC");
@@ -66,4 +71,4 @@ for (const [group, prompt, hint, answer, detail] of candidates) {
   extra.push({ id: `jlpt-enrichment-${prompt}`, group, prompt, hint, answer, ...(detail ? { detail } : {}) });
 }
 write("jlpt-enrichment", extra);
-console.log(`N1 questions: ${questions.length}, new vocabulary: ${extra.length}`);
+console.log(`N1 questions: ${questions.length}, JLPT enrichment: ${extra.length}`);
