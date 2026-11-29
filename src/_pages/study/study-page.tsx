@@ -60,6 +60,24 @@ function shuffle<T>(items: T[]) {
   return copy;
 }
 
+function selectJlptPractice(cards: Practice[], length: number): Practice[] {
+  const sections: Practice[][] = [[], [], []];
+  for (const card of shuffle(cards)) {
+    const kind = card.kind ?? "";
+    const section = /독해|정보 검색/.test(kind) ? 2 : /문법|문장 배열|글의 흐름/.test(kind) ? 1 : 0;
+    sections[section].push(card);
+  }
+  const selected: Practice[] = [];
+  while (selected.length < length && sections.some(section => section.length > 0)) {
+    for (const section of sections) {
+      const card = section.pop();
+      if (card) selected.push(card);
+      if (selected.length === length) break;
+    }
+  }
+  return selected;
+}
+
 function createExam(cards: Card[], length: number): Question[] {
   const answers = Array.from(new Set(cards.map(card => card.answer)));
   if (answers.length < 4) return [];
@@ -559,8 +577,13 @@ export function StudyPage({ japaneseEdition = false, editionUrls, children }: {
                 {questionCounts.map(count => <option key={count} value={count}>{count}{copy.unit}</option>)}
               </select></div>
             <button className="primary" disabled={!examLength || (mode !== "questions" && new Set(cards.map(item => item.answer)).size < 4)}
-              onClick={() => setExam(mode === "questions" ? shuffle(fullAuthoredSet.length === examLength ? fullAuthoredSet : practiceCards).slice(0, examLength)
-                .map(card => ({ card, choices: shuffle(card.choices) })) : createExam(cards, examLength))}>{copy.examStart}</button>
+              onClick={() => {
+                if (mode !== "questions") { setExam(createExam(cards, examLength)); return; }
+                const selected = subject === "jlpt" && examLength <= 20
+                  ? selectJlptPractice(practiceCards, examLength)
+                  : shuffle(fullAuthoredSet.length === examLength ? fullAuthoredSet : practiceCards).slice(0, examLength);
+                setExam(selected.map(card => ({ card, choices: shuffle(card.choices) })));
+              }}>{copy.examStart}</button>
             {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">{copy.latest} {latest.correct} / {latest.total}</p>}
           </> : <>
             {submitted && <div className="answer"><h2>{copy.result} {correct} / {exam.length}</h2>

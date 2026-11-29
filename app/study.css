@@ -39,6 +39,7 @@ select { max-width:100%; padding:7px 12px; border:1px solid var(--line); border-
 .card { margin-block:16px; padding:clamp(17px,4vw,35px); border:1px solid var(--line); border-radius:13px; background:var(--paper); }
 .card small { color:var(--accent); font-weight:700; }
 .study-card-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.card .answer > p { white-space:pre-line; }
 .card-mark-buttons { display:flex; gap:6px; }
 .card-mark-buttons button { min-width:32px; min-height:32px; padding:2px 6px; border:1px solid var(--line); border-radius:6px; background:white; color:var(--ink); font-size:.85rem; font-weight:700; }
 .card-mark-buttons button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#fff; }

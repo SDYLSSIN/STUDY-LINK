@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 const source = read("./jlpt-level-practice-source.json");
 const contexts = read("./jlpt-level-contexts.json");
+const readings = read("./jlpt-reading-distractors.json");
 const questions = [];
 
 for (const [group, deck] of Object.entries(source)) {
@@ -16,14 +17,12 @@ for (const [group, deck] of Object.entries(source)) {
       group, kind, passage, prompt, answer, choices, detail });
   };
   assert.equal(deck.v.length, contexts[group].length);
+  assert.equal(deck.v.length, readings[group].length);
   for (const [index, [word, reading, meaning]] of deck.v.entries()) {
-    const distractors = deck.v.filter((_, position) => position !== index)
-      .sort((a, b) => Math.abs(a[1].length - reading.length) - Math.abs(b[1].length - reading.length))
-      .slice(0, 3);
     const passage = contexts[group][index];
     assert.equal(passage.split("（　）").length, 2);
-    add("한자 읽기", passage.replace("（　）", `【${word}】`), "【　】の言葉の読み方はどれですか。",
-      reading, distractors.map(row => row[1]), `${word}（${reading}）는 ‘${meaning}’라는 뜻입니다.`);
+    add("한자 읽기", `【${word}】`, "この言葉の読み方はどれですか。",
+      reading, readings[group][index], `${word}（${reading}）는 ‘${meaning}’라는 뜻입니다.`);
     const boundary = { N2: 5, N3: 7, N4: 7, N5: 8 }[group];
     const peers = (index < boundary ? deck.v.slice(0, boundary) : deck.v.slice(boundary))
       .filter(row => row[0] !== word).slice(0, 3);
