@@ -38,6 +38,19 @@ select { max-width:100%; padding:7px 12px; border:1px solid var(--line); border-
 .card h3 { margin-bottom:0; }
 .answer { padding:14px; background:#e5f0e8; border-radius:9px; overflow-wrap:anywhere; }
 .answer p { margin-bottom:0; }
+.kanji-panel { margin-top:16px; border-top:1px solid #b9cec2; padding-top:12px; }
+.kanji-panel h3, .kanji-entry h4 { margin:0 0 8px; }
+.kanji-panel p, .kanji-parts { margin:6px 0 10px; }
+.kanji-parts { padding-left:1.2em; line-height:1.7; }
+.kanji-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:10px; }
+.kanji-links button[aria-pressed=true] { color:white; background:var(--accent); }
+.kanji-entry { background:white; border:1px solid var(--line); border-radius:8px; padding:12px; }
+.kanji-entry dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 12px; margin:0; }
+.kanji-entry dt { font-weight:700; }
+.kanji-entry dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.kanji-source { display:inline-block; margin-top:8px; }
+.passage { background:var(--paper); padding:10px 12px; border-radius:8px; white-space:pre-wrap; }
+@media(max-width:440px) { .kanji-entry dl { grid-template-columns:1fr; gap:3px; } .kanji-entry dd { margin-bottom:6px; } }
 .primary, .secondary { min-height:40px; border:1px solid var(--accent); border-radius:8px; padding:7px 14px; color:white; background:var(--accent); cursor:pointer; font-weight:700; }
 .secondary { background:white; color:var(--accent); }
 button:disabled { opacity:.48; cursor:default; }

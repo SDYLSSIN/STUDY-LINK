@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { KanjiExplanation, type Kanji } from "./kanji";
 
 const subjects = {
   history: { name: "한국사", caption: "시대별 이론과 문제", symbol: "史" },
@@ -8,16 +9,20 @@ const subjects = {
   jlpt: { name: "일본어 JLPT", caption: "N5부터 N1까지 어휘", symbol: "あ" },
 };
 type Subject = keyof typeof subjects;
-type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string };
+type Card = { id: string; group: string; prompt: string; answer: string; hint?: string; detail?: string;
+  pronunciation?: string; kind?: string; passage?: string };
+type Practice = Card & { choices: string[] };
 type Chapter = { Number: number; Title: string; Overview: string; Sections: { Title: string; Text: string }[] };
-type Deck = { cards: Card[]; chapters?: Chapter[] };
-type Mode = "study" | "exam" | "review" | "theory";
+type Deck = { cards: Card[]; chapters?: Chapter[]; kanji?: Record<string, Kanji>; examples?: Record<string, string[]> };
+type Mode = "study" | "exam" | "questions" | "review" | "theory";
 type Question = { card: Card; choices: string[] };
-type Attempt = { subject: Subject; correct: number; total: number; date: string };
+type Attempt = { subject: Subject; correct: number; total: number; date: string; mode?: Mode };
 const download = "https://github.com/SDYLSSIN/LOL_STUDY/releases/latest";
+const jlptSamples = "https://www.jlpt.jp/e/samples/forlearners.html";
+const jlptWorkbook = "https://www.jlpt.jp/e/samples/sampleindex.html";
 const modes: { id: Mode; label: string }[] = [
   { id: "study", label: "카드 학습" }, { id: "theory", label: "이론집" },
-  { id: "exam", label: "모의시험" }, { id: "review", label: "오답 복습" },
+  { id: "exam", label: "모의시험" }, { id: "questions", label: "문제 시험" }, { id: "review", label: "오답 복습" },
 ];
 
 function shuffle<T>(items: T[]) {
@@ -55,6 +60,8 @@ export function StudyPage() {
   const [subject, setSubject] = useState<Subject>("history");
   const [mode, setMode] = useState<Mode>("study");
   const [deck, setDeck] = useState<Deck>();
+  const [practice, setPractice] = useState<Practice[]>([]);
+  const [practiceFailed, setPracticeFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scope, setScope] = useState("");
   const [index, setIndex] = useState(0);
@@ -75,23 +82,30 @@ export function StudyPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(new URL(`data/${subject}.json`, document.baseURI), { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error("학습 자료를 불러오지 못했습니다.");
-        return response.json() as Promise<Deck>;
-      })
-      .then(setDeck)
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    async function load<T>(file: string): Promise<T> {
+      const response = await fetch(new URL(`data/${file}.json`, document.baseURI), { signal: controller.signal });
+      if (!response.ok) throw new Error("학습 자료를 불러오지 못했습니다.");
+      return response.json();
+    }
+    load<Deck>(subject).then(setDeck).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    if (subject === "jlpt") {
+      load<Practice[]>("jlpt-questions").then(setPractice)
+        .catch(() => { if (!controller.signal.aborted) setPracticeFailed(true); });
+    }
     return () => controller.abort();
   }, [subject]);
 
   const allCards = deck?.cards ?? [];
   const groups = Array.from(new Set(allCards.map(card => card.group)));
   const cards = scope ? allCards.filter(card => card.group === scope) : allCards;
-  const shownCards = mode === "review" ? cards.filter(card => (wrong[subject] ?? []).includes(card.id)) : cards;
+  const practiceCards = subject === "jlpt" ? practice.filter(card => !scope || card.group === scope) : [];
+  const shownCards = mode === "review" ? [...cards, ...practiceCards].filter(card => (wrong[subject] ?? []).includes(card.id)) : cards;
   const card = shownCards[index];
   const chapter = deck?.chapters?.[index];
   const correct = exam.filter((question, item) => answers[item] === question.card.answer).length;
+  const isExam = mode === "exam" || mode === "questions";
+  const questionCounts = mode === "questions" ? [5, 10, 20].filter(count => count <= practiceCards.length) : [5, 10, 20];
+  const examLength = questionCounts.includes(length) ? length : (questionCounts[0] ?? 0);
 
   function reset() {
     setIndex(0); setRevealed(false); setExam([]); setAnswers({}); setSubmitted(false);
@@ -99,7 +113,8 @@ export function StudyPage() {
 
   function chooseSubject(value: Subject) {
     if (subject === value) return;
-    reset(); setScope(""); setDeck(undefined); setFailed(false); setMode("study"); setSubject(value);
+    reset(); setScope(""); setDeck(undefined); setFailed(false); setPractice([]); setPracticeFailed(false);
+    setMode("study"); setSubject(value);
   }
 
   function chooseMode(value: Mode) {
@@ -114,11 +129,16 @@ export function StudyPage() {
       else ids.add(card.id);
     });
     const nextWrong = { ...wrong, [subject]: [...ids] };
-    const result = { subject, correct, total: exam.length, date: new Date().toISOString() };
+    const result = { subject, correct, total: exam.length, date: new Date().toISOString(), mode };
     setWrong(nextWrong); setLatest(result); setSubmitted(true);
     writeSaved("study-link:wrong", nextWrong);
     writeSaved("study-link:latest", result);
     window.scrollTo({ top: 0 });
+  }
+
+  function kanjiNotes(card: Card) {
+    return subject === "jlpt" && !card.kind && deck?.kanji && <KanjiExplanation key={card.id}
+      word={card.prompt} reading={card.hint} notes={deck.kanji} examples={deck.examples ?? {}} />;
   }
 
   function navigation(total: number) {
@@ -141,8 +161,10 @@ export function StudyPage() {
           <span className="symbol" aria-hidden="true">{subjects[key].symbol}</span><span><strong>{subjects[key].name}</strong><small>{subjects[key].caption}</small></span>
         </button>)}</div>
       <section className="workspace" aria-label={subjects[subject].name}>
-        <nav className="tabs" aria-label="학습 방식">{modes.filter(item => item.id !== "theory" || subject === "history").map(item =>
-          <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>{item.label}</button>)}</nav>
+        <nav className="tabs" aria-label="학습 방식">{modes
+          .filter(item => (item.id !== "theory" || subject === "history") && (item.id !== "questions" || subject === "jlpt"))
+          .map(item => <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>
+            {item.id === "exam" && subject === "jlpt" ? "단어 시험" : item.label}</button>)}</nav>
         <div className="answer-settings">
           <button type="button" className="answer-toggle" role="switch" aria-checked={showAnswers} onClick={() => {
             const next = !showAnswers;
@@ -164,7 +186,9 @@ export function StudyPage() {
         {failed ? <p role="alert">자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p> : !deck ? <p role="status">자료를 불러오는 중입니다.</p> : <>
           {(mode === "study" || mode === "review") && (card ? <>
             <article className="card"><small>{card.group}</small><h2>{card.prompt}</h2>{card.hint && <p>{card.hint}</p>}
-              {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}</div>
+              {card.passage && <p lang="ja" className="passage">{card.passage}</p>}
+              {card.pronunciation && <p>한글 발음 · {card.pronunciation}</p>}
+              {showAnswers || revealed ? <div className="answer" aria-live="polite"><strong>{card.answer}</strong>{card.detail && <p>{card.detail}</p>}{kanjiNotes(card)}</div>
                 : <button className="primary" onClick={() => setRevealed(true)}>정답 보기</button>}
             </article>{navigation(shownCards.length)}
           </> : <p>이 범위에 저장된 오답이 없습니다. 모의시험을 먼저 풀어 보세요.</p>)}
@@ -176,28 +200,37 @@ export function StudyPage() {
               {chapter.Sections.map(section => <section key={section.Title}><h3>{section.Title}</h3><p>{section.Text}</p></section>)}
             </article>{navigation(deck.chapters?.length ?? 0)}
           </>}
-          {mode === "exam" && (!exam.length ? <>
-            <h2>모의시험 시작</h2>
-            <p>선택 범위에서 연습 문제를 뽑습니다. 제출하면 점수와 해설이 나옵니다.</p>
+          {isExam && (!exam.length ? <>
+            <h2>{mode === "questions" ? "JLPT 문제 시험" : subject === "jlpt" ? "JLPT 단어 시험" : "모의시험 시작"}</h2>
+            {mode === "questions" ? <>
+              <p>공식 출제 유형을 참고해 만든 한자 읽기·어휘 문맥·문법·독해 연습 문제입니다. 제출하면 한국어 해설을 볼 수 있습니다.</p>
+              <p><a href={jlptSamples} target="_blank" rel="noreferrer">JLPT 공식 예제 ↗</a>{" · "}
+                <a href={jlptWorkbook} target="_blank" rel="noreferrer">공식 연습문제집·청해 ↗</a></p>
+              {practiceFailed ? <p role="alert">문제를 불러오지 못했습니다.</p> :
+                <p>{practice.length ? `선택 범위 ${practiceCards.length}문제` : "문제를 불러오는 중입니다."}</p>}
+            </> : <p>선택 범위에서 연습 문제를 뽑습니다. 제출하면 점수와 해설이 나옵니다.</p>}
             <div className="filter"><label htmlFor={`${groupId}-length`}>문제 수</label>
-              <select id={`${groupId}-length`} value={length} onChange={event => setLength(Number(event.target.value))}>
-                {[5, 10, 20].map(count => <option key={count} value={count}>{count}문제</option>)}
+              <select id={`${groupId}-length`} value={examLength} disabled={!examLength} onChange={event => setLength(Number(event.target.value))}>
+                {questionCounts.map(count => <option key={count} value={count}>{count}문제</option>)}
               </select></div>
-            <button className="primary" disabled={new Set(cards.map(item => item.answer)).size < 4}
-              onClick={() => setExam(createExam(cards, length))}>시험 시작</button>
-            {latest?.subject === subject && <p className="muted">최근 점수 {latest.correct} / {latest.total}</p>}
+            <button className="primary" disabled={mode === "questions" ? !examLength : new Set(cards.map(item => item.answer)).size < 4}
+              onClick={() => setExam(mode === "questions" ? shuffle(practiceCards).slice(0, examLength)
+                .map(card => ({ card, choices: shuffle(card.choices) })) : createExam(cards, examLength))}>시험 시작</button>
+            {latest?.subject === subject && (latest.mode ?? "exam") === mode && <p className="muted">최근 점수 {latest.correct} / {latest.total}</p>}
           </> : <>
             {submitted && <div className="answer"><h2>시험 결과 {correct} / {exam.length}</h2>
               <button className="secondary" onClick={() => chooseMode("review")}>오답 복습</button>{" "}
               <button className="secondary" onClick={reset}>새 시험</button></div>}
             {exam.map(({ card: question, choices }, item) => <fieldset key={question.id}>
               <legend>{item + 1}. {question.prompt}</legend>{question.hint && <p>{question.hint}</p>}
+              {question.kind && <small>{question.group} · {question.kind}</small>}
+              {question.passage && <p lang="ja" className="passage">{question.passage}</p>}
               {choices.map(choice => <label className="choice" key={choice}>
                 <input type="radio" name={`question-${item}`} checked={answers[item] === choice} disabled={submitted}
                   onChange={() => setAnswers({ ...answers, [item]: choice })} />{choice}
               </label>)}
               {submitted && <div className="answer"><strong>{answers[item] === question.answer ? "정답" : "오답"} · {question.answer}</strong>
-                {question.detail && <p>{question.detail}</p>}</div>}
+                {question.detail && <p>{question.detail}</p>}{kanjiNotes(question)}</div>}
             </fieldset>)}
             {!submitted && <button className="primary" disabled={Object.keys(answers).length !== exam.length}
               onClick={submit}>제출하기 ({Object.keys(answers).length}/{exam.length})</button>}
